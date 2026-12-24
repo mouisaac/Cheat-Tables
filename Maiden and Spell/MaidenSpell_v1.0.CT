@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CheatTable CheatEngineTableVersion="45">
+  <CheatEntries>
+    <CheatEntry>
+      <ID>0</ID>
+      <Description>"God Mode (toggle all)"</Description>
+      <Options moActivateChildrenAsWell="1" moDeactivateChildrenAsWell="1"/>
+      <GroupHeader>1</GroupHeader>
+      <CheatEntries>
+        <CheatEntry>
+          <ID>1</ID>
+          <Description>"Invincibility - Normal Attacks"</Description>
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>// Player-only protection; preserves the original branch behavior
+// for non-player instances.
+// Tested player identifier: 100013 (0x186AD).
+// Intended for offline single-player Story Mode.
+
+[ENABLE]
+
+assert(MaidenSpell.exe+38A21E,0F 85 DF 08 00 00)
+alloc(ms_normal_mem,256,MaidenSpell.exe+38A21E)
+
+label(ms_normal_return)
+label(ms_normal_skip)
+label(ms_normal_player)
+label(ms_normal_original)
+
+ms_normal_mem:
+  jne ms_normal_skip
+
+  pushfq
+  push rax
+  mov rax,[rbp+1340]
+  test rax,rax
+  je ms_normal_original
+  cmp dword ptr [rax+B4],186AD
+  je ms_normal_player
+
+ms_normal_original:
+  pop rax
+  popfq
+  jmp ms_normal_return
+
+ms_normal_player:
+  pop rax
+  popfq
+
+ms_normal_skip:
+  jmp MaidenSpell.exe+38AB03
+
+MaidenSpell.exe+38A21E:
+  jmp ms_normal_mem
+  nop
+
+ms_normal_return:
+
+[DISABLE]
+
+MaidenSpell.exe+38A21E:
+  db 0F 85 DF 08 00 00
+
+dealloc(ms_normal_mem)
+</AssemblerScript>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>2</ID>
+          <Description>"Invincibility - Ultimate Attacks"</Description>
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>// Player-only protection; preserves the original branch behavior
+// for non-player instances.
+// Tested player identifier: 100013 (0x186AD).
+// Intended for offline single-player Story Mode.
+
+[ENABLE]
+
+assert(MaidenSpell.exe+38F1D0,0F 85 A6 06 00 00)
+alloc(ms_ultimate_mem,256,MaidenSpell.exe+38F1D0)
+
+label(ms_ultimate_return)
+label(ms_ultimate_skip)
+label(ms_ultimate_player)
+label(ms_ultimate_original)
+
+ms_ultimate_mem:
+  jne ms_ultimate_skip
+
+  pushfq
+  push rax
+  mov rax,[rbp+1340]
+  test rax,rax
+  je ms_ultimate_original
+  cmp dword ptr [rax+B4],186AD
+  je ms_ultimate_player
+
+ms_ultimate_original:
+  pop rax
+  popfq
+  jmp ms_ultimate_return
+
+ms_ultimate_player:
+  pop rax
+  popfq
+
+ms_ultimate_skip:
+  jmp MaidenSpell.exe+38F87C
+
+MaidenSpell.exe+38F1D0:
+  jmp ms_ultimate_mem
+  nop
+
+ms_ultimate_return:
+
+[DISABLE]
+
+MaidenSpell.exe+38F1D0:
+  db 0F 85 A6 06 00 00
+
+dealloc(ms_ultimate_mem)
+</AssemblerScript>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>3</ID>
+          <Description>"Invincibility - Special Attacks"</Description>
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>// Player-only protection; preserves the original branch behavior
+// for non-player instances.
+// Tested player identifier: 100013 (0x186AD).
+// Intended for offline single-player Story Mode.
+
+[ENABLE]
+
+assert(MaidenSpell.exe+38CF37,0F 85 CB 04 00 00)
+alloc(ms_special_mem,256,MaidenSpell.exe+38CF37)
+
+label(ms_special_return)
+label(ms_special_skip)
+label(ms_special_player)
+label(ms_special_original)
+
+ms_special_mem:
+  jne ms_special_skip
+
+  pushfq
+  push rax
+  mov rax,[rbp+1340]
+  test rax,rax
+  je ms_special_original
+  cmp dword ptr [rax+B4],186AD
+  je ms_special_player
+
+ms_special_original:
+  pop rax
+  popfq
+  jmp ms_special_return
+
+ms_special_player:
+  pop rax
+  popfq
+
+ms_special_skip:
+  jmp MaidenSpell.exe+38D408
+
+MaidenSpell.exe+38CF37:
+  jmp ms_special_mem
+  nop
+
+ms_special_return:
+
+[DISABLE]
+
+MaidenSpell.exe+38CF37:
+  db 0F 85 CB 04 00 00
+
+dealloc(ms_special_mem)
+</AssemblerScript>
+        </CheatEntry>
+      </CheatEntries>
+    </CheatEntry>
+    <CheatEntry>
+      <ID>6</ID>
+      <Description>"Practice Mode (Freeze Health)"</Description>
+      <Options moActivateChildrenAsWell="1" moDeactivateChildrenAsWell="1"/>
+      <GroupHeader>1</GroupHeader>
+      <CheatEntries>
+        <CheatEntry>
+          <ID>5</ID>
+          <Description>"Player Health (editable)"</Description>
+          <VariableType>Double</VariableType>
+          <Address>"MaidenSpell.exe"+01453B50</Address>
+          <Offsets>
+            <Offset>260</Offset>
+            <Offset>18</Offset>
+          </Offsets>
+        </CheatEntry>
+      </CheatEntries>
+    </CheatEntry>
+  </CheatEntries>
+  <UserdefinedSymbols/>
+</CheatTable>
