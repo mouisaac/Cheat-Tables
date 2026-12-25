@@ -1,0 +1,124 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CheatTable CheatEngineTableVersion="45">
+  <CheatEntries>
+    <CheatEntry>
+      <ID>0</ID>
+      <Description>"Enable Debug Shortcuts (K / N)"</Description>
+      <VariableType>Auto Assembler Script</VariableType>
+      <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+
+-- Physical Layer - Debug Shortcuts v1.0 (pre-JIT IL patch).
+-- Activate before entering the first stage after a fresh game launch.
+if PLDebugILState then
+  error("Physical Layer: previous session state exists. Disable first.")
+end
+local pid = getOpenedProcessID()
+if not pid or pid == 0 then error("Attach to Physical Layer first.") end
+
+if type(LaunchMonoDataCollector) ~= "function" then
+  error("Cheat Engine Mono support is unavailable.")
+end
+local collector = LaunchMonoDataCollector()
+if not collector or collector == 0 then
+  error("Could not initialize Mono. Attach to the running game.")
+end
+local method = mono_findMethod("", "StageAdministrator", "Update")
+if not method or method == 0 then
+  error("StageAdministrator.Update was not found.")
+end
+local address, size = mono_getILCodeFromMethod(method)
+if not address or address == 0 or size ~= 0x437 then
+  error("Unexpected method layout. No game memory was written.")
+end
+
+local function checksum(bytes)
+  local a, b = 1, 0
+  for i = 1, #bytes do
+    a = (a + bytes[i]) % 65521
+    b = (b + a) % 65521
+  end
+  return b * 65536 + a
+end
+local original = readBytes(address, size, true)
+if type(original) ~= "table" or #original ~= size
+    or checksum(original) ~= 0x5B9ACEF7 then
+  error("Unsupported or already modified game build. No game memory was written.")
+end
+
+-- Replace the N debug gate and both K gates with true.
+-- Leave the screenshot shortcut and all other instructions unchanged.
+local patched = {}
+for i = 1, #original do patched[i] = original[i] end
+for _, gate in ipairs({{0x3A2, 5}, {0x3F3, 5}, {0x3FA, 6}}) do
+  patched[gate[1]+1] = 0x17 -- ldc.i4.1
+  for j = 2, gate[2] do patched[gate[1]+j] = 0 end -- nop
+end
+if checksum(patched) ~= 0xF368CB18 then
+  error("Internal patch verification failed.")
+end
+
+-- One contiguous write using standard CE memory APIs.
+local offset, count = 0x3A2, 0x400 - 0x3A2
+local before, after = {}, {}
+for i = 1, count do
+  before[i] = original[offset+i]
+  after[i] = patched[offset+i]
+end
+local function equals(a, b)
+  if type(a) ~= "table" or #a ~= #b then return false end
+  for i = 1, #b do if a[i] ~= b[i] then return false end end
+  return true
+end
+local function writeVerified(bytes)
+  pcall(writeBytes, address + offset, bytes)
+  local ok, actual = pcall(readBytes, address + offset, count, true)
+  return ok and equals(actual, bytes)
+end
+
+if not writeVerified(after) then
+  if not writeVerified(before) then
+    error("Patch failed and could not verify restoration. Close the game before continuing.")
+  end
+  error("IL memory write failed; original bytes verified. No patch remains.")
+end
+
+PLDebugILState = {
+  pid = pid, address = address + offset, size = count,
+  before = before, after = after
+}
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+local s = PLDebugILState
+if not s then return end
+local function equals(a, b)
+  if type(a) ~= "table" or #a ~= #b then return false end
+  for i = 1, #b do if a[i] ~= b[i] then return false end end
+  return true
+end
+if getOpenedProcessID() ~= s.pid then
+  PLDebugILState = nil
+  print("Physical Layer: target changed; no memory written. Restart original game if it is still running.")
+  return
+end
+local ok, current = pcall(readBytes, s.address, s.size, true)
+if not ok or not equals(current, s.after) then
+  PLDebugILState = nil
+  print("Physical Layer: original target memory is no longer verified; no write performed. Restart game.")
+  return
+end
+pcall(writeBytes, s.address, s.before)
+local checked, restored = pcall(readBytes, s.address, s.size, true)
+if not checked or not equals(restored, s.before) then
+  error("Could not verify IL restoration. Restart the game.")
+end
+PLDebugILState = nil
+{$asm}
+</AssemblerScript>
+    </CheatEntry>
+  </CheatEntries>
+</CheatTable>
