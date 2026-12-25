@@ -31,6 +31,7 @@ Ultimately, games are meant to be enjoyed. Whether you prefer overcoming every c
 | Game | Table Version | Release Date |
 | --- | --- | --- |
 | [Maiden & Spell](./Maiden%20and%20Spell/) | v1.0 | 2026-12-24 |
+| [Moral Dilemna: The Interview](./Moral%20Dilemna%20-%20The%20Interview/) | v1.0 | 2026-12-25 |
 
 More tables and tools may be added whenever I come across a game that interests me enough to create one.
 
