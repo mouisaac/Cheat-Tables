@@ -1,0 +1,5888 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CheatTable CheatEngineTableVersion="45">
+  <CheatEntries>
+    <CheatEntry>
+      <ID>177</ID>
+      <Description>"Current run  |  Money and charge"</Description>
+      <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+      <VariableType>Auto Assembler Script</VariableType>
+      <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+-- Display-only toggle.
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+-- No game memory was changed.
+{$asm}
+</AssemblerScript>
+      <CheatEntries>
+        <CheatEntry>
+          <ID>10</ID>
+          <Description>"Money"</Description>
+          <VariableType>4 Bytes</VariableType>
+          <Address>GameAssembly.dll+37B5800</Address>
+          <Offsets>
+            <Offset>1E0</Offset>
+            <Offset>8</Offset>
+            <Offset>B8</Offset>
+          </Offsets>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>11</ID>
+          <Description>"Charge amount"</Description>
+          <VariableType>4 Bytes</VariableType>
+          <Address>GameAssembly.dll+37B5800</Address>
+          <Offsets>
+            <Offset>1F0</Offset>
+            <Offset>8</Offset>
+            <Offset>B8</Offset>
+          </Offsets>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>112</ID>
+          <Description>"Charge needed for 100% (read only)"</Description>
+          <VariableType>4 Bytes</VariableType>
+          <Address>GameAssembly.dll+37B5800</Address>
+          <Offsets>
+            <Offset>68</Offset>
+            <Offset>108</Offset>
+            <Offset>8</Offset>
+            <Offset>B8</Offset>
+          </Offsets>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>1702</ID>
+          <Description>"More run stats"</Description>
+          <Options moHideChildren="1" />
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+-- Display-only toggle.
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+-- No game memory was changed.
+{$asm}
+</AssemblerScript>
+          <CheatEntries>
+            <CheatEntry>
+              <ID>113</ID>
+              <Description>"Set charge once (%)  |  Solo"</Description>
+              <VariableType>Auto Assembler Script</VariableType>
+              <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+local function ptr(a)
+  if not a or a==0 then return nil end
+  local ok,v=pcall(readPointer,a)
+  if ok and v and v~=0 then return v end
+end
+local function instance(symbol)
+  local k=ptr(getAddressSafe(symbol))
+  local s=k and ptr(k+0xB8)
+  return s and ptr(s+8)
+end
+local function activeBattle()
+  local gm=instance('GameAssembly.dll+3774178')
+  if not gm or readBytes(gm+0x1CC,1,false)~=0 then return nil end
+  return instance('GameAssembly.dll+37B5800')
+end
+local battle=activeBattle()
+local stage=battle and ptr(battle+0x108)
+local cap=stage and readInteger(stage+0x68)
+local current=battle and readInteger(battle+0x1F0)
+if not cap or cap&lt;=0 or not current then
+  error('Start a single-player run before editing the charge.')
+end
+local percentage=100*current/cap
+local result=inputQuery('Turret Girls - charge','Current: '..string.format('%.2f',percentage)..'% ('..current..' / '..cap..'). Enter desired percent (0-100). Cancel to leave unchanged.', '100')
+if not result then return end
+local p=tonumber(result)
+if not p or p&lt;0 or p&gt;100 or p~=p then error('Enter a number from 0 to 100.') end
+if activeBattle()~=battle or ptr(battle+0x108)~=stage or readInteger(stage+0x68)~=cap then
+  error('The active run changed. Retry.')
+end
+local amount=math.floor(cap*p/100+0.5)
+if not writeInteger(battle+0x1F0,amount) then error('Could not write charge.') end
+{$asm}
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+-- One-time edit, no patch to restore.
+{$asm}
+</AssemblerScript>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>9</ID>
+              <Description>"Day, time and stage"</Description>
+              <Options moHideChildren="1" />
+              <VariableType>Auto Assembler Script</VariableType>
+              <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+-- Display-only toggle.
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+-- No game memory was changed.
+{$asm}
+</AssemblerScript>
+              <CheatEntries>
+                <CheatEntry>
+                  <ID>12</ID>
+                  <Description>"Elapsed day"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>GameAssembly.dll+37B5800</Address>
+                  <Offsets>
+                    <Offset>1D4</Offset>
+                    <Offset>8</Offset>
+                    <Offset>B8</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>13</ID>
+                  <Description>"Confirmed day"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>GameAssembly.dll+37B5800</Address>
+                  <Offsets>
+                    <Offset>1D8</Offset>
+                    <Offset>8</Offset>
+                    <Offset>B8</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>14</ID>
+                  <Description>"Elapsed time"</Description>
+                  <VariableType>Float</VariableType>
+                  <Address>GameAssembly.dll+37B5800</Address>
+                  <Offsets>
+                    <Offset>1FC</Offset>
+                    <Offset>8</Offset>
+                    <Offset>B8</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>15</ID>
+                  <Description>"Kill count"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>GameAssembly.dll+37B5800</Address>
+                  <Offsets>
+                    <Offset>200</Offset>
+                    <Offset>8</Offset>
+                    <Offset>B8</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>16</ID>
+                  <Description>"Total money earned"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>GameAssembly.dll+37B5800</Address>
+                  <Offsets>
+                    <Offset>1E4</Offset>
+                    <Offset>8</Offset>
+                    <Offset>B8</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>17</ID>
+                  <Description>"Total charge earned"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>GameAssembly.dll+37B5800</Address>
+                  <Offsets>
+                    <Offset>1F4</Offset>
+                    <Offset>8</Offset>
+                    <Offset>B8</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>18</ID>
+                  <Description>"Total play time"</Description>
+                  <VariableType>Float</VariableType>
+                  <Address>GameAssembly.dll+37B5800</Address>
+                  <Offsets>
+                    <Offset>1F8</Offset>
+                    <Offset>8</Offset>
+                    <Offset>B8</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>122</ID>
+                  <Description>"Endless mode (0 = normal, 1 = endless)"</Description>
+                  <VariableType>Byte</VariableType>
+                  <Address>GameAssembly.dll+37B5800</Address>
+                  <Offsets>
+                    <Offset>48</Offset>
+                    <Offset>108</Offset>
+                    <Offset>8</Offset>
+                    <Offset>B8</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>123</ID>
+                  <Description>"Stage ID (inspect only)"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>GameAssembly.dll+37B5800</Address>
+                  <Offsets>
+                    <Offset>18</Offset>
+                    <Offset>108</Offset>
+                    <Offset>8</Offset>
+                    <Offset>B8</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>124</ID>
+                  <Description>"Stage clear flag (inspect only)"</Description>
+                  <VariableType>Byte</VariableType>
+                  <Address>GameAssembly.dll+37B5800</Address>
+                  <Offsets>
+                    <Offset>1D0</Offset>
+                    <Offset>8</Offset>
+                    <Offset>B8</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>125</ID>
+                  <Description>"Crisis level index (0-3 = Lv. 1-4)"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>GameAssembly.dll+3774178</Address>
+                  <Offsets>
+                    <Offset>48</Offset>
+                    <Offset>198</Offset>
+                    <Offset>8</Offset>
+                    <Offset>B8</Offset>
+                  </Offsets>
+                </CheatEntry>
+              </CheatEntries>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>36</ID>
+              <Description>"Enemy kills"</Description>
+              <Options moHideChildren="1" />
+              <VariableType>Auto Assembler Script</VariableType>
+              <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+-- Display-only toggle.
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+-- No game memory was changed.
+{$asm}
+</AssemblerScript>
+              <CheatEntries>
+                <CheatEntry>
+                  <ID>37</ID>
+                  <Description>"Total enemy kills"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>GameAssembly.dll+37B5800</Address>
+                  <Offsets>
+                    <Offset>110</Offset>
+                    <Offset>48</Offset>
+                    <Offset>8</Offset>
+                    <Offset>B8</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>38</ID>
+                  <Description>"Medium enemy kills"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>GameAssembly.dll+37B5800</Address>
+                  <Offsets>
+                    <Offset>114</Offset>
+                    <Offset>48</Offset>
+                    <Offset>8</Offset>
+                    <Offset>B8</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>39</ID>
+                  <Description>"Large enemy kills"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>GameAssembly.dll+37B5800</Address>
+                  <Offsets>
+                    <Offset>118</Offset>
+                    <Offset>48</Offset>
+                    <Offset>8</Offset>
+                    <Offset>B8</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>40</ID>
+                  <Description>"Rare enemy kills"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>GameAssembly.dll+37B5800</Address>
+                  <Offsets>
+                    <Offset>11C</Offset>
+                    <Offset>48</Offset>
+                    <Offset>8</Offset>
+                    <Offset>B8</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>41</ID>
+                  <Description>"Crossbow medium kills (current day)"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>GameAssembly.dll+37B5800</Address>
+                  <Offsets>
+                    <Offset>2BC</Offset>
+                    <Offset>8</Offset>
+                    <Offset>B8</Offset>
+                  </Offsets>
+                </CheatEntry>
+              </CheatEntries>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>114</ID>
+              <Description>"Generators and purchases"</Description>
+              <Options moHideChildren="1" />
+              <VariableType>Auto Assembler Script</VariableType>
+              <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+-- Display-only toggle.
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+-- No game memory was changed.
+{$asm}
+</AssemblerScript>
+              <CheatEntries>
+                <CheatEntry>
+                  <ID>115</ID>
+                  <Description>"Generators placed"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>GameAssembly.dll+37B5800</Address>
+                  <Offsets>
+                    <Offset>7C</Offset>
+                    <Offset>50</Offset>
+                    <Offset>8</Offset>
+                    <Offset>B8</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>116</ID>
+                  <Description>"Generators destroyed"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>GameAssembly.dll+37B5800</Address>
+                  <Offsets>
+                    <Offset>80</Offset>
+                    <Offset>50</Offset>
+                    <Offset>8</Offset>
+                    <Offset>B8</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>117</ID>
+                  <Description>"Generators reached max level"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>GameAssembly.dll+37B5800</Address>
+                  <Offsets>
+                    <Offset>84</Offset>
+                    <Offset>50</Offset>
+                    <Offset>8</Offset>
+                    <Offset>B8</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>118</ID>
+                  <Description>"Outfits purchased"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>GameAssembly.dll+37B5800</Address>
+                  <Offsets>
+                    <Offset>220</Offset>
+                    <Offset>8</Offset>
+                    <Offset>B8</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>119</ID>
+                  <Description>"Dodges"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>GameAssembly.dll+37B5800</Address>
+                  <Offsets>
+                    <Offset>218</Offset>
+                    <Offset>8</Offset>
+                    <Offset>B8</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>120</ID>
+                  <Description>"Shop rerolls"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>GameAssembly.dll+37B5800</Address>
+                  <Offsets>
+                    <Offset>21C</Offset>
+                    <Offset>8</Offset>
+                    <Offset>B8</Offset>
+                  </Offsets>
+                </CheatEntry>
+              </CheatEntries>
+            </CheatEntry>
+          </CheatEntries>
+        </CheatEntry>
+      </CheatEntries>
+    </CheatEntry>
+    <CheatEntry>
+      <ID>1801</ID>
+      <Description>"Wave charge and lobby setup"</Description>
+      <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+      <VariableType>Auto Assembler Script</VariableType>
+      <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+-- Display-only toggle.
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+-- No game memory was changed.
+{$asm}
+</AssemblerScript>
+      <CheatEntries>
+        <CheatEntry>
+          <ID>1802</ID>
+          <Description>"Charge at wave start  |  Default 100%"</Description>
+          <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>[ENABLE]
+assert(GameAssembly.dll+5B36B6,39 87 F0 01 00 00)
+alloc(TGWavemem,2048,GameAssembly.dll+5B36B6)
+label(TGWaveloop)
+label(TGWavehuman)
+label(TGWavenext)
+label(TGWaveapply)
+label(TGWaveorig)
+label(TGWavehits)
+label(TGWaveback)
+registersymbol(TGWavehits)
+label(TGWavemode)
+label(TGWavepercent)
+label(TGWavefactor)
+label(TGWavescale)
+label(TGWavewrite)
+registersymbol(TGWavemode)
+registersymbol(TGWavepercent)
+registersymbol(TGWavefactor)
+TGWavemem:
+ push rax
+ push r10
+ push r11
+ mov rax,[GameAssembly.dll+3774178]
+ test rax,rax
+ je TGWaveorig
+ mov rax,[rax+B8]
+ test rax,rax
+ je TGWaveorig
+ mov rax,[rax+08]
+ test rax,rax
+ je TGWaveorig
+ cmp byte ptr [rax+1CC],00
+ je TGWaveapply
+ mov rax,[GameAssembly.dll+378C230]
+ test rax,rax
+ je TGWaveorig
+ mov rax,[rax+B8]
+ test rax,rax
+ je TGWaveorig
+ mov r10,[rax]
+ test r10,r10
+ je TGWaveorig
+ mov r11,[GameAssembly.dll+378F860]
+ test r11,r11
+ je TGWaveorig
+ mov r11,[r11+B8]
+ test r11,r11
+ je TGWaveorig
+ mov r11,[r11]
+ test r11,r11
+ je TGWaveorig
+ mov rax,[r11+128]
+ test rax,rax
+ je TGWaveorig
+ cmp byte ptr [rax+5F],00
+ jne TGWaveorig
+ mov rax,[r11+118]
+ test rax,rax
+ je TGWaveorig
+ mov r11d,[rax+74]
+ cmp r11d,2
+ ja TGWaveorig
+ mov rax,[r10+178]
+ test rax,rax
+ je TGWaveorig
+ cmp [rax+74],r11d
+ jne TGWaveorig
+ mov rax,[r10+2A8]
+ test rax,rax
+ je TGWaveorig
+ mov rax,[rax+58]
+ test rax,rax
+ je TGWaveorig
+ mov r10d,[rax+18]
+ cmp r10d,2
+ jb TGWaveorig
+ cmp r10d,3
+ ja TGWaveorig
+ mov rax,[rax+10]
+ test rax,rax
+ je TGWaveorig
+ cmp [rax+18],r10d
+ jb TGWaveorig
+ add rax,20
+TGWaveloop:
+ cmp dword ptr [rax],2
+ ja TGWaveorig
+ cmp byte ptr [rax+30],00
+ je TGWavehuman
+ cmp byte ptr [rax+30],01
+ jne TGWaveorig
+ jmp TGWavenext
+TGWavehuman:
+ cmp [rax],r11d
+ jne TGWaveorig
+ mov r11d,FFFFFFFF
+TGWavenext:
+ add rax,54
+ dec r10d
+ jne TGWaveloop
+ cmp r11d,FFFFFFFF
+ jne TGWaveorig
+TGWaveapply:
+ mov eax,[rsp+10]
+ test eax,eax
+ jle TGWaveorig
+ mov r10d,eax
+ cmp dword ptr [TGWavemode],01
+ je TGWavescale
+ mov r11d,[TGWavepercent]
+ cmp r11d,64
+ ja TGWaveorig
+ imul rax,r11
+ add rax,32
+ push rdx
+ xor edx,edx
+ mov r11d,64
+ div r11
+ pop rdx
+ jmp TGWavewrite
+TGWavescale:
+ mov r11d,[TGWavefactor]
+ cmp r11d,42C80000
+ ja TGWaveorig
+ mov eax,[rdi+1F0]
+ test eax,eax
+ js TGWaveorig
+ sub rsp,20
+ movdqu [rsp],xmm0
+ movdqu [rsp+10],xmm1
+ movd xmm1,r11d
+ cvtss2sd xmm1,xmm1
+ cvtsi2sd xmm0,eax
+ mulsd xmm0,xmm1
+ cvtsd2si rax,xmm0
+ movdqu xmm1,[rsp+10]
+ movdqu xmm0,[rsp]
+ add rsp,20
+ cmp rax,r10
+ cmova rax,r10
+TGWavewrite:
+ mov [rdi+1F0],eax
+ inc dword ptr [TGWavehits]
+TGWaveorig:
+ pop r11
+ pop r10
+ pop rax
+ db 39 87 F0 01 00 00
+ jmp TGWaveback
+TGWavehits:
+ dd 0
+TGWavemode:
+ dd 0
+TGWavepercent:
+ dd #100
+TGWavefactor:
+ dd (float)2.0
+
+GameAssembly.dll+5B36B6:
+ jmp TGWavemem
+ nop
+TGWaveback:
+[DISABLE]
+GameAssembly.dll+5B36B6:
+ db 39 87 F0 01 00 00
+unregistersymbol(TGWavehits)
+unregistersymbol(TGWavemode)
+unregistersymbol(TGWavepercent)
+unregistersymbol(TGWavefactor)
+dealloc(TGWavemem)
+</AssemblerScript>
+          <CheatEntries>
+            <CheatEntry>
+              <ID>1907</ID>
+              <Description>"Mode  |  Double-click value"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TGWavemode</Address>
+              <DropDownList ReadOnly="1" DisplayValueAsItem="1">0:Set percentage of full charge
+1:Multiply current charge (cap 100%)</DropDownList>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1908</ID>
+              <Description>"Target charge (%)  |  0 to 100"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TGWavepercent</Address>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1909</ID>
+              <Description>"Multiplier  |  0 to 100x"</Description>
+              <VariableType>Float</VariableType>
+              <Address>TGWavefactor</Address>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1803</ID>
+              <Description>"Waves charged"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TGWavehits</Address>
+            </CheatEntry>
+          </CheatEntries>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>1804</ID>
+          <Description>"Auto-select BOTs  |  Host alone in lobby"</Description>
+          <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>[ENABLE]
+assert(GameAssembly.dll+73CE02,48 8B 88 58 01 00 00)
+alloc(TGLobbymem,2048,GameAssembly.dll+73CE02)
+label(TGLobbyorig)
+label(TGLobbyhits)
+label(TGLobbycount)
+label(TGLobbybusy)
+label(TGLobbyback)
+registersymbol(TGLobbyhits)
+registersymbol(TGLobbycount)
+TGLobbymem:
+ test bl,bl
+ je TGLobbyorig
+ cmp byte ptr [TGLobbybusy],00
+ jne TGLobbyorig
+ mov rcx,[rax+158]
+ test rcx,rcx
+ je TGLobbyorig
+ cmp dword ptr [rcx+74],00
+ jne TGLobbyorig
+ mov rcx,[rax+140]
+ test rcx,rcx
+ je TGLobbyorig
+ mov rcx,[rcx+58]
+ test rcx,rcx
+ je TGLobbyorig
+ cmp dword ptr [rcx+18],01
+ jne TGLobbyorig
+ mov edx,[TGLobbycount]
+ cmp edx,01
+ jb TGLobbyorig
+ cmp edx,02
+ ja TGLobbyorig
+ mov byte ptr [TGLobbybusy],01
+ mov rcx,rax
+ xor r8d,r8d
+ call GameAssembly.dll+5BDD70
+ mov byte ptr [TGLobbybusy],00
+ inc dword ptr [TGLobbyhits]
+ mov rax,[r14+1F0]
+ test rax,rax
+ je GameAssembly.dll+73CE18
+TGLobbyorig:
+ db 48 8B 88 58 01 00 00
+ jmp TGLobbyback
+TGLobbyhits:
+ dd 0
+TGLobbycount:
+ dd 1
+TGLobbybusy:
+ db 0
+GameAssembly.dll+73CE02:
+ jmp TGLobbymem
+ nop
+ nop
+TGLobbyback:
+[DISABLE]
+GameAssembly.dll+73CE02:
+ db 48 8B 88 58 01 00 00
+unregistersymbol(TGLobbyhits)
+unregistersymbol(TGLobbycount)
+dealloc(TGLobbymem)
+</AssemblerScript>
+          <CheatEntries>
+            <CheatEntry>
+              <ID>1806</ID>
+              <Description>"BOT count  |  1 or 2"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TGLobbycount</Address>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1805</ID>
+              <Description>"Lobby selections requested"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TGLobbyhits</Address>
+            </CheatEntry>
+          </CheatEntries>
+        </CheatEntry>
+      </CheatEntries>
+    </CheatEntry>
+    <CheatEntry>
+      <ID>1401</ID>
+      <Description>"Generator upgrades  |  Solo and BOTs"</Description>
+      <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+      <VariableType>Auto Assembler Script</VariableType>
+      <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+-- Display-only toggle.
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+-- No game memory was changed.
+{$asm}
+</AssemblerScript>
+      <CheatEntries>
+        <CheatEntry>
+          <ID>1404</ID>
+          <Description>"Upgrade speed  |  Default 100x"</Description>
+          <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>[ENABLE]
+label(TGBFastback)
+assert(GameAssembly.dll+8A3D32,F3 0F 58 C6 0F 2F 83 8C 00 00 00)
+alloc(TGBFastmem,2048,GameAssembly.dll+8A3D32)
+label(TGBFastorig)
+label(TGBFastloop)
+label(TGBFasthuman)
+label(TGBFastnext)
+label(TGBFastapply)
+label(TGBFasthits)
+registersymbol(TGBFasthits)
+label(TGBFastrate)
+registersymbol(TGBFastrate)
+TGBFastmem:
+ push rax
+ push r10
+ push r11
+ mov rax,[GameAssembly.dll+3774178]
+ test rax,rax
+ je TGBFastorig
+ mov rax,[rax+B8]
+ test rax,rax
+ je TGBFastorig
+ mov rax,[rax+08]
+ test rax,rax
+ je TGBFastorig
+ cmp byte ptr [rax+1CC],00
+ je TGBFastapply
+ mov rax,[GameAssembly.dll+378C230]
+ test rax,rax
+ je TGBFastorig
+ mov rax,[rax+B8]
+ test rax,rax
+ je TGBFastorig
+ mov r10,[rax]
+ test r10,r10
+ je TGBFastorig
+ mov r11,[GameAssembly.dll+378F860]
+ test r11,r11
+ je TGBFastorig
+ mov r11,[r11+B8]
+ test r11,r11
+ je TGBFastorig
+ mov r11,[r11]
+ test r11,r11
+ je TGBFastorig
+ mov rax,[r11+128]
+ test rax,rax
+ je TGBFastorig
+ cmp byte ptr [rax+5F],00
+ jne TGBFastorig
+ mov rax,[r11+118]
+ test rax,rax
+ je TGBFastorig
+ mov r11d,[rax+74]
+ cmp r11d,2
+ ja TGBFastorig
+ mov rax,[r10+178]
+ test rax,rax
+ je TGBFastorig
+ cmp [rax+74],r11d
+ jne TGBFastorig
+ mov rax,[r10+2A8]
+ test rax,rax
+ je TGBFastorig
+ mov rax,[rax+58]
+ test rax,rax
+ je TGBFastorig
+ mov r10d,[rax+18]
+ cmp r10d,2
+ jb TGBFastorig
+ cmp r10d,3
+ ja TGBFastorig
+ mov rax,[rax+10]
+ test rax,rax
+ je TGBFastorig
+ cmp [rax+18],r10d
+ jb TGBFastorig
+ add rax,20
+TGBFastloop:
+ cmp dword ptr [rax],2
+ ja TGBFastorig
+ cmp byte ptr [rax+30],00
+ je TGBFasthuman
+ cmp byte ptr [rax+30],01
+ jne TGBFastorig
+ jmp TGBFastnext
+TGBFasthuman:
+ cmp [rax],r11d
+ jne TGBFastorig
+ mov r11d,FFFFFFFF
+TGBFastnext:
+ add rax,54
+ dec r10d
+ jne TGBFastloop
+ cmp r11d,FFFFFFFF
+ jne TGBFastorig
+TGBFastapply:
+ mov eax,[TGBFastrate]
+ cmp eax,3F800000
+ jb TGBFastorig
+ cmp eax,42C80000
+ ja TGBFastorig
+ movd xmm1,eax
+ mulss xmm0,xmm1
+ inc dword ptr [TGBFasthits]
+TGBFastorig:
+ pop r11
+ pop r10
+ pop rax
+ db F3 0F 58 C6 0F 2F 83 8C 00 00 00
+ jmp TGBFastback
+TGBFasthits:
+ dd 0
+TGBFastrate:
+ dd (float)100
+GameAssembly.dll+8A3D32:
+ jmp TGBFastmem
+ nop
+ nop
+ nop
+ nop
+ nop
+ nop
+TGBFastback:
+[DISABLE]
+GameAssembly.dll+8A3D32:
+ db F3 0F 58 C6 0F 2F 83 8C 00 00 00
+unregistersymbol(TGBFastrate)
+unregistersymbol(TGBFasthits)
+dealloc(TGBFastmem)
+</AssemblerScript>
+          <CheatEntries>
+            <CheatEntry>
+              <ID>1405</ID>
+              <Description>"Multiplier | 1 to 100"</Description>
+              <VariableType>Float</VariableType>
+              <Address>TGBFastrate</Address>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1406</ID>
+              <Description>"Accelerated timer ticks"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TGBFasthits</Address>
+            </CheatEntry>
+          </CheatEntries>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>1700</ID>
+          <Description>"Auto-upgrade  |  Mami + BOIN55"</Description>
+          <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>[ENABLE]
+assert(GameAssembly.dll+6590D7,44 0F B6 83 F8 01 00 00)
+alloc(TGMamimem,2048,GameAssembly.dll+6590D7)
+label(TGMamiorig)
+label(TGMamiback)
+label(TGMamiloop)
+label(TGMamihuman)
+label(TGMaminext)
+label(TGMamiapply)
+label(TGMamihold)
+label(TGMamihits)
+registersymbol(TGMamihits)
+label(TGMamiauto)
+label(TGMamiaim)
+label(TGMamiscan)
+label(TGMamistep)
+label(TGMamifound)
+registersymbol(TGMamiauto)
+TGMamimem:
+ push rax
+ push r10
+ push r11
+ mov rax,[GameAssembly.dll+3774178]
+ test rax,rax
+ je TGMamiorig
+ mov rax,[rax+B8]
+ test rax,rax
+ je TGMamiorig
+ mov rax,[rax+08]
+ test rax,rax
+ je TGMamiorig
+ cmp byte ptr [rax+1CC],00
+ je TGMamiapply
+ mov rax,[GameAssembly.dll+378C230]
+ test rax,rax
+ je TGMamiorig
+ mov rax,[rax+B8]
+ test rax,rax
+ je TGMamiorig
+ mov r10,[rax]
+ test r10,r10
+ je TGMamiorig
+ mov r11,[GameAssembly.dll+378F860]
+ test r11,r11
+ je TGMamiorig
+ mov r11,[r11+B8]
+ test r11,r11
+ je TGMamiorig
+ mov r11,[r11]
+ test r11,r11
+ je TGMamiorig
+ cmp [r11+1B8],rbx
+ jne TGMamiorig
+ mov rax,[r11+128]
+ test rax,rax
+ je TGMamiorig
+ cmp byte ptr [rax+5F],00
+ jne TGMamiorig
+ mov rax,[r11+118]
+ test rax,rax
+ je TGMamiorig
+ mov r11d,[rax+74]
+ cmp r11d,2
+ ja TGMamiorig
+ mov rax,[r10+178]
+ test rax,rax
+ je TGMamiorig
+ cmp [rax+74],r11d
+ jne TGMamiorig
+ mov rax,[r10+2A8]
+ test rax,rax
+ je TGMamiorig
+ mov rax,[rax+58]
+ test rax,rax
+ je TGMamiorig
+ mov r10d,[rax+18]
+ cmp r10d,2
+ jb TGMamiorig
+ cmp r10d,3
+ ja TGMamiorig
+ mov rax,[rax+10]
+ test rax,rax
+ je TGMamiorig
+ cmp [rax+18],r10d
+ jb TGMamiorig
+ add rax,20
+TGMamiloop:
+ cmp dword ptr [rax],2
+ ja TGMamiorig
+ cmp byte ptr [rax+30],00
+ je TGMamihuman
+ cmp byte ptr [rax+30],01
+ jne TGMamiorig
+ jmp TGMaminext
+TGMamihuman:
+ cmp [rax],r11d
+ jne TGMamiorig
+ mov r11d,FFFFFFFF
+TGMaminext:
+ add rax,54
+ dec r10d
+ jne TGMamiloop
+ cmp r11d,FFFFFFFF
+ jne TGMamiorig
+TGMamiapply:
+ cmp byte ptr [rcx+2F1],00
+ jne TGMamiorig
+ cmp byte ptr [rbx+1F8],00
+ je TGMamihold
+ cmp byte ptr [TGMamiauto],01
+ jne TGMamiaim
+ mov rax,[rbx+28]
+ test rax,rax
+ je TGMamihold
+ mov rax,[rax+50]
+ test rax,rax
+ je TGMamihold
+ mov rax,[rax+70]
+ test rax,rax
+ je TGMamihold
+ mov r10d,[rax+18]
+ cmp r10d,40
+ ja TGMamihold
+ add rax,20
+TGMamiscan:
+ test r10d,r10d
+ je TGMamihold
+ mov r11,[rax]
+ test r11,r11
+ je TGMamistep
+ cmp qword ptr [r11+10],00
+ je TGMamistep
+ cmp qword ptr [r11+28],00
+ je TGMamistep
+ cmp byte ptr [r11+64],00
+ jne TGMamistep
+ cmp dword ptr [r11+60],00
+ jle TGMamistep
+ cmp dword ptr [r11+84],00
+ jne TGMamistep
+ cmp dword ptr [r11+4C],0A
+ jb TGMamifound
+TGMamistep:
+ add rax,08
+ dec r10d
+ jmp TGMamiscan
+TGMamifound:
+ mov [rbx+200],r11
+TGMamiaim:
+ mov rax,[rbx+200]
+ test rax,rax
+ je TGMamihold
+ cmp dword ptr [rax+84],00
+ jne TGMamihold
+ cmp dword ptr [rax+4C],0A
+ jae TGMamihold
+ xor ebp,ebp
+ xor r12d,r12d
+ mov r15d,01
+ inc dword ptr [TGMamihits]
+ jmp TGMamiorig
+TGMamihold:
+ mov ebp,01
+ mov r12d,01
+ xor r15d,r15d
+TGMamiorig:
+ pop r11
+ pop r10
+ pop rax
+ db 44 0F B6 83 F8 01 00 00
+ jmp TGMamiback
+TGMamihits:
+ dd 0
+TGMamiauto:
+ db 0
+
+GameAssembly.dll+6590D7:
+ jmp TGMamimem
+ nop
+ nop
+ nop
+TGMamiback:
+[DISABLE]
+GameAssembly.dll+6590D7:
+ db 44 0F B6 83 F8 01 00 00
+unregistersymbol(TGMamihits)
+unregistersymbol(TGMamiauto)
+dealloc(TGMamimem)
+</AssemblerScript>
+          <CheatEntries>
+            <CheatEntry>
+              <ID>1901</ID>
+              <Description>"No aim  |  First eligible generator"</Description>
+              <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+              <VariableType>Auto Assembler Script</VariableType>
+              <AssemblerScript>[ENABLE]
+TGMamiauto:
+ db 01
+[DISABLE]
+TGMamiauto:
+ db 00
+</AssemblerScript>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1701</ID>
+              <Description>"Auto-release attempts | Not completed upgrades"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TGMamihits</Address>
+            </CheatEntry>
+          </CheatEntries>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>1407</ID>
+          <Description>"Repeat upgrades  |  Keep current level"</Description>
+          <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>[ENABLE]
+label(TGBHoldback)
+assert(GameAssembly.dll+8A18C8,33 D2 48 8B CF FF C6)
+alloc(TGBHoldmem,2048,GameAssembly.dll+8A18C8)
+label(TGBHoldorig)
+label(TGBHoldloop)
+label(TGBHoldhuman)
+label(TGBHoldnext)
+label(TGBHoldapply)
+label(TGBHoldhits)
+registersymbol(TGBHoldhits)
+TGBHoldmem:
+ push rax
+ push r10
+ push r11
+ mov rax,[GameAssembly.dll+3774178]
+ test rax,rax
+ je TGBHoldorig
+ mov rax,[rax+B8]
+ test rax,rax
+ je TGBHoldorig
+ mov rax,[rax+08]
+ test rax,rax
+ je TGBHoldorig
+ cmp byte ptr [rax+1CC],00
+ je TGBHoldapply
+ mov rax,[GameAssembly.dll+378C230]
+ test rax,rax
+ je TGBHoldorig
+ mov rax,[rax+B8]
+ test rax,rax
+ je TGBHoldorig
+ mov r10,[rax]
+ test r10,r10
+ je TGBHoldorig
+ mov r11,[GameAssembly.dll+378F860]
+ test r11,r11
+ je TGBHoldorig
+ mov r11,[r11+B8]
+ test r11,r11
+ je TGBHoldorig
+ mov r11,[r11]
+ test r11,r11
+ je TGBHoldorig
+ mov rax,[r11+128]
+ test rax,rax
+ je TGBHoldorig
+ cmp byte ptr [rax+5F],00
+ jne TGBHoldorig
+ mov rax,[r11+118]
+ test rax,rax
+ je TGBHoldorig
+ mov r11d,[rax+74]
+ cmp r11d,2
+ ja TGBHoldorig
+ mov rax,[r10+178]
+ test rax,rax
+ je TGBHoldorig
+ cmp [rax+74],r11d
+ jne TGBHoldorig
+ mov rax,[r10+2A8]
+ test rax,rax
+ je TGBHoldorig
+ mov rax,[rax+58]
+ test rax,rax
+ je TGBHoldorig
+ mov r10d,[rax+18]
+ cmp r10d,2
+ jb TGBHoldorig
+ cmp r10d,3
+ ja TGBHoldorig
+ mov rax,[rax+10]
+ test rax,rax
+ je TGBHoldorig
+ cmp [rax+18],r10d
+ jb TGBHoldorig
+ add rax,20
+TGBHoldloop:
+ cmp dword ptr [rax],2
+ ja TGBHoldorig
+ cmp byte ptr [rax+30],00
+ je TGBHoldhuman
+ cmp byte ptr [rax+30],01
+ jne TGBHoldorig
+ jmp TGBHoldnext
+TGBHoldhuman:
+ cmp [rax],r11d
+ jne TGBHoldorig
+ mov r11d,FFFFFFFF
+TGBHoldnext:
+ add rax,54
+ dec r10d
+ jne TGBHoldloop
+ cmp r11d,FFFFFFFF
+ jne TGBHoldorig
+TGBHoldapply:
+ dec esi
+ inc dword ptr [TGBHoldhits]
+TGBHoldorig:
+ pop r11
+ pop r10
+ pop rax
+ db 33 D2 48 8B CF FF C6
+ jmp TGBHoldback
+TGBHoldhits:
+ dd 0
+GameAssembly.dll+8A18C8:
+ jmp TGBHoldmem
+ nop
+ nop
+TGBHoldback:
+[DISABLE]
+GameAssembly.dll+8A18C8:
+ db 33 D2 48 8B CF FF C6
+unregistersymbol(TGBHoldhits)
+dealloc(TGBHoldmem)
+</AssemblerScript>
+          <CheatEntries>
+            <CheatEntry>
+              <ID>1408</ID>
+              <Description>"Level increases skipped"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TGBHoldhits</Address>
+            </CheatEntry>
+          </CheatEntries>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>1402</ID>
+          <Description>"Full HP on upgrade"</Description>
+          <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>[ENABLE]
+label(TGBFillback)
+assert(GameAssembly.dll+89EF1E,48 8B 7B 38 89 4B 60)
+alloc(TGBFillmem,2048,GameAssembly.dll+89EF1E)
+label(TGBFillorig)
+label(TGBFillloop)
+label(TGBFillhuman)
+label(TGBFillnext)
+label(TGBFillapply)
+label(TGBFillhits)
+registersymbol(TGBFillhits)
+TGBFillmem:
+ push rax
+ push r10
+ push r11
+ mov rax,[GameAssembly.dll+3774178]
+ test rax,rax
+ je TGBFillorig
+ mov rax,[rax+B8]
+ test rax,rax
+ je TGBFillorig
+ mov rax,[rax+08]
+ test rax,rax
+ je TGBFillorig
+ cmp byte ptr [rax+1CC],00
+ je TGBFillapply
+ mov rax,[GameAssembly.dll+378C230]
+ test rax,rax
+ je TGBFillorig
+ mov rax,[rax+B8]
+ test rax,rax
+ je TGBFillorig
+ mov r10,[rax]
+ test r10,r10
+ je TGBFillorig
+ mov r11,[GameAssembly.dll+378F860]
+ test r11,r11
+ je TGBFillorig
+ mov r11,[r11+B8]
+ test r11,r11
+ je TGBFillorig
+ mov r11,[r11]
+ test r11,r11
+ je TGBFillorig
+ mov rax,[r11+128]
+ test rax,rax
+ je TGBFillorig
+ cmp byte ptr [rax+5F],00
+ jne TGBFillorig
+ mov rax,[r11+118]
+ test rax,rax
+ je TGBFillorig
+ mov r11d,[rax+74]
+ cmp r11d,2
+ ja TGBFillorig
+ mov rax,[r10+178]
+ test rax,rax
+ je TGBFillorig
+ cmp [rax+74],r11d
+ jne TGBFillorig
+ mov rax,[r10+2A8]
+ test rax,rax
+ je TGBFillorig
+ mov rax,[rax+58]
+ test rax,rax
+ je TGBFillorig
+ mov r10d,[rax+18]
+ cmp r10d,2
+ jb TGBFillorig
+ cmp r10d,3
+ ja TGBFillorig
+ mov rax,[rax+10]
+ test rax,rax
+ je TGBFillorig
+ cmp [rax+18],r10d
+ jb TGBFillorig
+ add rax,20
+TGBFillloop:
+ cmp dword ptr [rax],2
+ ja TGBFillorig
+ cmp byte ptr [rax+30],00
+ je TGBFillhuman
+ cmp byte ptr [rax+30],01
+ jne TGBFillorig
+ jmp TGBFillnext
+TGBFillhuman:
+ cmp [rax],r11d
+ jne TGBFillorig
+ mov r11d,FFFFFFFF
+TGBFillnext:
+ add rax,54
+ dec r10d
+ jne TGBFillloop
+ cmp r11d,FFFFFFFF
+ jne TGBFillorig
+TGBFillapply:
+ lea rax,[GameAssembly.dll+8A18F4]
+ cmp [rsp+60],rax
+ jne TGBFillorig
+ mov ecx,[rsp+10]
+ inc dword ptr [TGBFillhits]
+TGBFillorig:
+ pop r11
+ pop r10
+ pop rax
+ db 48 8B 7B 38 89 4B 60
+ jmp TGBFillback
+TGBFillhits:
+ dd 0
+GameAssembly.dll+89EF1E:
+ jmp TGBFillmem
+ nop
+ nop
+TGBFillback:
+[DISABLE]
+GameAssembly.dll+89EF1E:
+ db 48 8B 7B 38 89 4B 60
+unregistersymbol(TGBFillhits)
+dealloc(TGBFillmem)
+</AssemblerScript>
+          <CheatEntries>
+            <CheatEntry>
+              <ID>1403</ID>
+              <Description>"HP refills triggered"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TGBFillhits</Address>
+            </CheatEntry>
+          </CheatEntries>
+        </CheatEntry>
+      </CheatEntries>
+    </CheatEntry>
+    <CheatEntry>
+      <ID>1001</ID>
+      <Description>"BOT practice  |  Enable during a hosted BOT wave"</Description>
+      <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+      <VariableType>Auto Assembler Script</VariableType>
+      <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+if TGsolo11 then error('Disable the previous BOT panel first') end
+local base=getAddressSafe('GameAssembly.dll')
+if not base or not targetIs64Bit() then error('Attach to TurretGirls x64 first') end
+local function check(rva,hex)
+ local data=readBytes(base+rva,#hex//2,true)
+ if not data then return false end
+ for i=1,#hex//2 do if data[i]~=tonumber(hex:sub(i*2-1,i*2),16) then return false end end
+ return true
+end
+if not (check(0x605CB0,'488B0579651803') and check(0x639820,'488B0539601503') and check(0x48EE,'4969C0D8000000') and check(0xE75727,'486BCB54')) then error('Unsupported build. BOT panel stayed off.') end
+local pid=getOpenedProcessID()
+local buf=assert(allocateMemory(512))
+local function ptr(a)
+ local v=readPointer(a)
+ assert(v and v&gt;0x10000 and v&lt;0x800000000000 and v%8==0)
+ return v
+end
+local function static(r) return ptr(ptr(base+r)+0xB8) end
+local function resolve()
+ local session=ptr(static(0x378C230))
+ local player=ptr(static(0x378F860))
+ local me=readInteger(ptr(player+0x118)+0x74)
+ assert(me and me&lt;=2 and readBytes(ptr(player+0x128)+0x5F,1)==0)
+ assert(readInteger(ptr(session+0x178)+0x74)==me)
+ local list=ptr(ptr(session+0x2A8)+0x58)
+ local count=readInteger(list+0x18)
+ assert(count==2 or count==3)
+ local roster=ptr(list+0x10)
+ assert(readInteger(roster+0x18)&gt;=count)
+ local seen,bots={},{}
+ for i=0,count-1 do
+  local a=roster+0x20+i*0x54
+  local slot=readInteger(a)
+  assert(slot and slot&lt;=2 and not seen[slot])
+  seen[slot]=true
+  if slot~=me then table.insert(bots,slot) end
+  assert(readBytes(a+0x30,1)==(slot==me and 0 or 1))
+ end
+ assert(seen[me])
+ table.sort(bots)
+ local function array(offset,stride)
+  local a=ptr(session+offset)
+  local len=readInteger(a+0x18)
+  assert(len and len&gt;me and len&lt;=16)
+  return a+0x20+stride*me
+ end
+ return session,player,ptr(player+0x1B8),array(0x160,0xD8),array(0x148,4),array(0x158,4),me,count,bots[1],bots[2]
+end
+local function profile()
+ local a=ptr(ptr(ptr(static(0x3774178)+0x1C0)+0x10)+0x2E8)
+ writeInteger(buf+0xE0,assert(readInteger(ptr(a+0x78)+0x18)))
+ for i=0,23 do writeInteger(buf+0x80+i*4,assert(readInteger(a+0x10+i*4))) end
+end
+local function refresh()
+ if getOpenedProcessID()~=pid then return end
+ local ok,s,p,c,stats,kills,dmg,slot,count,b1,b2=pcall(resolve)
+ writeInteger(buf+0x38,b1 or -1)
+ writeInteger(buf+0x3C,b2 or -1)
+ if not ok then
+  for i=0,5 do writeQword(buf+i*8,0) end
+  writeInteger(buf+0x30,0)
+  writeInteger(buf+0x34,-1)
+ else
+  writeQword(buf+8,p)
+  writeQword(buf+16,c)
+  writeQword(buf+24,stats)
+  writeQword(buf+32,kills)
+  writeQword(buf+40,dmg)
+  writeInteger(buf+0x34,slot)
+  writeInteger(buf+0x30,count-1)
+  writeQword(buf,s)
+ end
+ if not pcall(profile) then writeInteger(buf+0xE0,-1) for i=0,23 do writeInteger(buf+0x80+i*4,-1) end end
+end
+registerSymbol('TGSoloData11',buf,true)
+local t=createTimer(nil,false)
+TGsolo11={timer=t,addr=buf,pid=pid}
+t.Interval=150
+t.OnTimer=refresh
+refresh()
+t.Enabled=true
+{$asm}
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+local ctx=TGsolo11
+if ctx then
+ ctx.timer.destroy()
+ unregisterSymbol('TGSoloData11')
+ if ctx.pid==getOpenedProcessID() then
+  writeQword(ctx.addr,0)
+  deAlloc(ctx.addr)
+ end
+ TGsolo11=nil
+end
+{$asm}
+</AssemblerScript>
+      <CheatEntries>
+        <CheatEntry>
+          <ID>1002</ID>
+          <Description>"BOTs detected  |  0 = locked"</Description>
+          <ShowAsSigned>1</ShowAsSigned>
+          <VariableType>4 Bytes</VariableType>
+          <Address>TGSoloData11+30</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>1904</ID>
+          <Description>"Choose my title"</Description>
+          <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+local a=getAddressSafe("TGSoloData11")
+local s=a and readPointer(a)
+if not s or s==0 then error("Start a BOT-only match as host and wait for BOTs detected") end
+{$asm}
+assert(GameAssembly.dll+60DFB0,48 8B C4 48 89 58 08)
+alloc(TGChoosemem,2048,GameAssembly.dll+60DFB0)
+label(TGChooseloop)
+label(TGChoosehuman)
+label(TGChoosenext)
+label(TGChoosepick)
+label(TGChooseorig)
+label(TGChoosehits)
+label(TGChoosecount)
+label(TGChooseback)
+registersymbol(TGChoosehits)
+registersymbol(TGChoosecount)
+TGChoosemem:
+ push rax
+ push r10
+ push r11
+ mov rax,[GameAssembly.dll+378C230]
+ test rax,rax
+ je TGChooseorig
+ mov rax,[rax+B8]
+ test rax,rax
+ je TGChooseorig
+ mov r10,[rax]
+ test r10,r10
+ je TGChooseorig
+ mov r11,[GameAssembly.dll+378F860]
+ test r11,r11
+ je TGChooseorig
+ mov r11,[r11+B8]
+ test r11,r11
+ je TGChooseorig
+ mov r11,[r11]
+ test r11,r11
+ je TGChooseorig
+ mov rax,[r11+128]
+ test rax,rax
+ je TGChooseorig
+ cmp byte ptr [rax+5F],00
+ jne TGChooseorig
+ mov rax,[r11+118]
+ test rax,rax
+ je TGChooseorig
+ mov r11d,[rax+74]
+ cmp r11d,2
+ ja TGChooseorig
+ test r8,r8
+ je TGChooseorig
+ cmp byte ptr [r8+20],00
+ jne TGChooseorig
+ cmp [r8],r11d
+ jne TGChooseorig
+ mov rax,[r10+178]
+ test rax,rax
+ je TGChooseorig
+ cmp [rax+74],r11d
+ jne TGChooseorig
+ mov rax,[r10+2A8]
+ test rax,rax
+ je TGChooseorig
+ mov rax,[rax+58]
+ test rax,rax
+ je TGChooseorig
+ mov r10d,[rax+18]
+ cmp r10d,2
+ jb TGChooseorig
+ cmp r10d,3
+ ja TGChooseorig
+ mov rax,[rax+10]
+ test rax,rax
+ je TGChooseorig
+ cmp [rax+18],r10d
+ jb TGChooseorig
+ add rax,20
+TGChooseloop:
+ cmp dword ptr [rax],2
+ ja TGChooseorig
+ cmp byte ptr [rax+30],00
+ je TGChoosehuman
+ cmp byte ptr [rax+30],01
+ jne TGChooseorig
+ jmp TGChoosenext
+TGChoosehuman:
+ cmp [rax],r11d
+ jne TGChooseorig
+ mov r11d,FFFFFFFF
+TGChoosenext:
+ add rax,54
+ dec r10d
+ jne TGChooseloop
+ cmp r11d,FFFFFFFF
+ jne TGChooseorig
+ mov eax,[TGChoosecount]
+ cmp eax,01
+ je TGChoosepick
+ cmp eax,02
+ je TGChoosepick
+ cmp eax,07
+ je TGChoosepick
+ cmp eax,0B
+ jne TGChooseorig
+TGChoosepick:
+ mov edx,eax
+ inc dword ptr [TGChoosehits]
+TGChooseorig:
+ pop r11
+ pop r10
+ pop rax
+ db 48 8B C4 48 89 58 08
+ jmp TGChooseback
+TGChoosehits:
+ dd 0
+TGChoosecount:
+ dd 0
+GameAssembly.dll+60DFB0:
+ jmp TGChoosemem
+ nop
+ nop
+TGChooseback:
+[DISABLE]
+GameAssembly.dll+60DFB0:
+ db 48 8B C4 48 89 58 08
+unregistersymbol(TGChoosehits)
+unregistersymbol(TGChoosecount)
+dealloc(TGChoosemem)
+</AssemblerScript>
+          <CheatEntries>
+            <CheatEntry>
+              <ID>1906</ID>
+              <Description>"Title  |  Double-click value"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TGChoosecount</Address>
+              <DropDownList ReadOnly="1" DisplayValueAsItem="1">0:Normal scoring
+1:Slayer - 屠殺者
+2:Terminator - 終結者
+7:Handler - 指揮官 / 操控者
+11:Survivor - 倖存者</DropDownList>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1905</ID>
+              <Description>"Awards overridden"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TGChoosehits</Address>
+            </CheatEntry>
+          </CheatEntries>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>1814</ID>
+          <Description>"No BOT badge credit  |  Saved to profile"</Description>
+          <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+local a=getAddressSafe("TGSoloData11")
+local s=a and readPointer(a)
+if not s or s==0 then error("Start a BOT-only match as host and wait for BOTs detected") end
+{$asm}
+assert(GameAssembly.dll+7E14C4,FF 40 10 40 84 FF)
+alloc(TGLocalBadgemem,2048,GameAssembly.dll+7E14C4)
+label(TGLocalBadgeloop)
+label(TGLocalBadgehuman)
+label(TGLocalBadgenext)
+label(TGLocalBadgeorig)
+label(TGLocalBadgehits)
+label(TGLocalBadgeback)
+registersymbol(TGLocalBadgehits)
+TGLocalBadgemem:
+ push rax
+ push r10
+ push r11
+ test dil,dil
+ je TGLocalBadgeorig
+ test sil,sil
+ je TGLocalBadgeorig
+ mov rax,[GameAssembly.dll+378C230]
+ test rax,rax
+ je TGLocalBadgeorig
+ mov rax,[rax+B8]
+ test rax,rax
+ je TGLocalBadgeorig
+ mov r10,[rax]
+ test r10,r10
+ je TGLocalBadgeorig
+ mov r11,[GameAssembly.dll+378F860]
+ test r11,r11
+ je TGLocalBadgeorig
+ mov r11,[r11+B8]
+ test r11,r11
+ je TGLocalBadgeorig
+ mov r11,[r11]
+ test r11,r11
+ je TGLocalBadgeorig
+ mov rax,[r11+128]
+ test rax,rax
+ je TGLocalBadgeorig
+ cmp byte ptr [rax+5F],00
+ jne TGLocalBadgeorig
+ mov rax,[r11+118]
+ test rax,rax
+ je TGLocalBadgeorig
+ mov r11d,[rax+74]
+ cmp r11d,2
+ ja TGLocalBadgeorig
+ mov rax,[r10+178]
+ test rax,rax
+ je TGLocalBadgeorig
+ cmp [rax+74],r11d
+ jne TGLocalBadgeorig
+ mov rax,[r10+2A8]
+ test rax,rax
+ je TGLocalBadgeorig
+ mov rax,[rax+58]
+ test rax,rax
+ je TGLocalBadgeorig
+ mov r10d,[rax+18]
+ cmp r10d,2
+ jb TGLocalBadgeorig
+ cmp r10d,3
+ ja TGLocalBadgeorig
+ mov rax,[rax+10]
+ test rax,rax
+ je TGLocalBadgeorig
+ cmp [rax+18],r10d
+ jb TGLocalBadgeorig
+ add rax,20
+TGLocalBadgeloop:
+ cmp dword ptr [rax],2
+ ja TGLocalBadgeorig
+ cmp byte ptr [rax+30],00
+ je TGLocalBadgehuman
+ cmp byte ptr [rax+30],01
+ jne TGLocalBadgeorig
+ jmp TGLocalBadgenext
+TGLocalBadgehuman:
+ cmp [rax],r11d
+ jne TGLocalBadgeorig
+ mov r11d,FFFFFFFF
+TGLocalBadgenext:
+ add rax,54
+ dec r10d
+ jne TGLocalBadgeloop
+ cmp r11d,FFFFFFFF
+ jne TGLocalBadgeorig
+ xor esi,esi
+ inc dword ptr [TGLocalBadgehits]
+TGLocalBadgeorig:
+ pop r11
+ pop r10
+ pop rax
+ db FF 40 10 40 84 FF
+ jmp TGLocalBadgeback
+TGLocalBadgehits:
+ dd 0
+GameAssembly.dll+7E14C4:
+ jmp TGLocalBadgemem
+ nop
+TGLocalBadgeback:
+[DISABLE]
+GameAssembly.dll+7E14C4:
+ db FF 40 10 40 84 FF
+unregistersymbol(TGLocalBadgehits)
+dealloc(TGLocalBadgemem)
+</AssemblerScript>
+          <CheatEntries>
+            <CheatEntry>
+              <ID>1815</ID>
+              <Description>"Results credited"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TGLocalBadgehits</Address>
+            </CheatEntry>
+          </CheatEntries>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>1707</ID>
+          <Description>"Quick defeat and revive"</Description>
+          <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+-- Display-only toggle.
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+-- No game memory was changed.
+{$asm}
+</AssemblerScript>
+          <CheatEntries>
+            <CheatEntry>
+              <ID>1501</ID>
+              <Description>"Auto-down me"</Description>
+              <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+              <VariableType>Auto Assembler Script</VariableType>
+              <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+local a=getAddressSafe("TGSoloData11")
+local s=a and readPointer(a)
+if not s or s==0 then error("Start a BOT-only match as host and wait for BOTs detected") end
+{$asm}
+assert(GameAssembly.dll+660AE0,40 55 57 48 8D 6C 24 D8)
+alloc(TGBSelfmem,2048,GameAssembly.dll+660AE0)
+label(TGBSelfloop)
+label(TGBSelfhuman)
+label(TGBSelfnext)
+label(TGBSelforig)
+label(TGBSelfback)
+label(TGBSelfhits)
+registersymbol(TGBSelfhits)
+TGBSelfmem:
+ push rcx
+ push rdx
+ push r8
+ push r9
+ push rax
+ mov rax,[GameAssembly.dll+378C230]
+ test rax,rax
+ je TGBSelforig
+ mov rax,[rax+B8]
+ test rax,rax
+ je TGBSelforig
+ mov r10,[rax]
+ test r10,r10
+ je TGBSelforig
+ mov r11,[GameAssembly.dll+378F860]
+ test r11,r11
+ je TGBSelforig
+ mov r11,[r11+B8]
+ test r11,r11
+ je TGBSelforig
+ mov r11,[r11]
+ test r11,r11
+ je TGBSelforig
+ mov r8,[rcx+158]
+ test r8,r8
+ je TGBSelforig
+ mov rax,[r8+128]
+ test rax,rax
+ je TGBSelforig
+  cmp r8,r11
+ jne TGBSelforig
+ cmp byte ptr [r8+1A0],00
+ jne TGBSelforig
+ cmp byte ptr [r10+140],00
+ jne TGBSelforig
+ mov rax,[r10+1A0]
+ test rax,rax
+ je TGBSelforig
+ cmp dword ptr [rax+74],02
+ jne TGBSelforig
+ mov rax,[r11+128]
+ test rax,rax
+ je TGBSelforig
+ cmp byte ptr [rax+5F],00
+ jne TGBSelforig
+ mov rax,[r11+118]
+ test rax,rax
+ je TGBSelforig
+ mov r11d,[rax+74]
+ cmp r11d,2
+ ja TGBSelforig
+ mov rax,[r10+178]
+ test rax,rax
+ je TGBSelforig
+ cmp [rax+74],r11d
+ jne TGBSelforig
+ mov rax,[r10+2A8]
+ test rax,rax
+ je TGBSelforig
+ mov rax,[rax+58]
+ test rax,rax
+ je TGBSelforig
+ mov r10d,[rax+18]
+ cmp r10d,2
+ jb TGBSelforig
+ cmp r10d,3
+ ja TGBSelforig
+ mov rax,[rax+10]
+ test rax,rax
+ je TGBSelforig
+ cmp [rax+18],r10d
+ jb TGBSelforig
+ add rax,20
+TGBSelfloop:
+ cmp dword ptr [rax],2
+ ja TGBSelforig
+ cmp byte ptr [rax+30],00
+ je TGBSelfhuman
+ cmp byte ptr [rax+30],01
+ jne TGBSelforig
+ jmp TGBSelfnext
+TGBSelfhuman:
+ cmp [rax],r11d
+ jne TGBSelforig
+ mov r11d,FFFFFFFF
+TGBSelfnext:
+ add rax,54
+ dec r10d
+ jne TGBSelfloop
+ cmp r11d,FFFFFFFF
+ jne TGBSelforig
+ mov rcx,r8
+ xor edx,edx
+ sub rsp,20
+ call GameAssembly.dll+62F000
+ add rsp,20
+ inc dword ptr [TGBSelfhits]
+TGBSelforig:
+ pop rax
+ pop r9
+ pop r8
+ pop rdx
+ pop rcx
+ db 40 55 57 48 8D 6C 24 D8
+ jmp TGBSelfback
+TGBSelfhits:
+ dd 0
+GameAssembly.dll+660AE0:
+ jmp TGBSelfmem
+ nop
+ nop
+ nop
+TGBSelfback:
+[DISABLE]
+GameAssembly.dll+660AE0:
+ db 40 55 57 48 8D 6C 24 D8
+unregistersymbol(TGBSelfhits)
+dealloc(TGBSelfmem)
+</AssemblerScript>
+              <CheatEntries>
+                <CheatEntry>
+                  <ID>1502</ID>
+                  <Description>"Force-down requests"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGBSelfhits</Address>
+                </CheatEntry>
+              </CheatEntries>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1503</ID>
+              <Description>"Auto-down BOTs"</Description>
+              <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+              <VariableType>Auto Assembler Script</VariableType>
+              <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+local a=getAddressSafe("TGSoloData11")
+local s=a and readPointer(a)
+if not s or s==0 then error("Start a BOT-only match as host and wait for BOTs detected") end
+{$asm}
+assert(GameAssembly.dll+5A9A10,40 53 48 83 EC 60)
+alloc(TGBTeammem,2048,GameAssembly.dll+5A9A10)
+label(TGBTeamloop)
+label(TGBTeamhuman)
+label(TGBTeamnext)
+label(TGBTeamorig)
+label(TGBTeamback)
+label(TGBTeamhits)
+registersymbol(TGBTeamhits)
+label(TGBTeamcycle)
+label(TGBTeamdown)
+label(TGBTeamwait)
+label(TGBTeamrevives)
+label(TGBTeamdelay)
+label(TGBTeamcool)
+registersymbol(TGBTeamcycle)
+registersymbol(TGBTeamrevives)
+TGBTeammem:
+ push rcx
+ push rdx
+ push r8
+ push r9
+ push rax
+ mov rax,[GameAssembly.dll+378C230]
+ test rax,rax
+ je TGBTeamorig
+ mov rax,[rax+B8]
+ test rax,rax
+ je TGBTeamorig
+ mov r10,[rax]
+ test r10,r10
+ je TGBTeamorig
+ mov r11,[GameAssembly.dll+378F860]
+ test r11,r11
+ je TGBTeamorig
+ mov r11,[r11+B8]
+ test r11,r11
+ je TGBTeamorig
+ mov r11,[r11]
+ test r11,r11
+ je TGBTeamorig
+ mov r8,[rcx+20]
+ test r8,r8
+ je TGBTeamorig
+ mov rax,[r8+128]
+ test rax,rax
+ je TGBTeamorig
+  cmp byte ptr [rax+5F],01
+ jne TGBTeamorig
+ cmp byte ptr [r10+140],00
+ jne TGBTeamorig
+ mov rax,[r10+1A0]
+ test rax,rax
+ je TGBTeamorig
+ cmp dword ptr [rax+74],02
+ jne TGBTeamorig
+ mov rax,[r11+128]
+ test rax,rax
+ je TGBTeamorig
+ cmp byte ptr [rax+5F],00
+ jne TGBTeamorig
+ mov rax,[r11+118]
+ test rax,rax
+ je TGBTeamorig
+ mov r11d,[rax+74]
+ cmp r11d,2
+ ja TGBTeamorig
+ mov rax,[r8+118]
+ test rax,rax
+ je TGBTeamorig
+ mov r9d,[rax+74]
+ cmp r9d,02
+ ja TGBTeamorig
+ cmp r9d,r11d
+ je TGBTeamorig
+ mov rax,[r10+178]
+ test rax,rax
+ je TGBTeamorig
+ cmp [rax+74],r11d
+ jne TGBTeamorig
+ mov rax,[r10+2A8]
+ test rax,rax
+ je TGBTeamorig
+ mov rax,[rax+58]
+ test rax,rax
+ je TGBTeamorig
+ mov r10d,[rax+18]
+ cmp r10d,2
+ jb TGBTeamorig
+ cmp r10d,3
+ ja TGBTeamorig
+ mov rax,[rax+10]
+ test rax,rax
+ je TGBTeamorig
+ cmp [rax+18],r10d
+ jb TGBTeamorig
+ add rax,20
+TGBTeamloop:
+ cmp dword ptr [rax],2
+ ja TGBTeamorig
+ cmp byte ptr [rax+30],00
+ je TGBTeamhuman
+ cmp byte ptr [rax+30],01
+ jne TGBTeamorig
+ cmp [rax],r9d
+ jne TGBTeamnext
+ mov r9d,FFFFFFFF
+ jmp TGBTeamnext
+TGBTeamhuman:
+ cmp [rax],r11d
+ jne TGBTeamorig
+ mov r11d,FFFFFFFF
+TGBTeamnext:
+ add rax,54
+ dec r10d
+ jne TGBTeamloop
+ cmp r11d,FFFFFFFF
+ jne TGBTeamorig
+ cmp r9d,FFFFFFFF
+ jne TGBTeamorig
+ cmp byte ptr [r8+1A0],00
+ je TGBTeamdown
+ cmp byte ptr [TGBTeamcycle],01
+ jne TGBTeamorig
+ mov rcx,r8
+ xor edx,edx
+ sub rsp,30
+ mov [rsp+20],r8
+ call GameAssembly.dll+625230
+ mov rcx,[rsp+20]
+ add rsp,30
+ comiss xmm0,[TGBTeamdelay]
+ jb TGBTeamorig
+ mov rax,[rcx+118]
+ test rax,rax
+ je TGBTeamorig
+ mov eax,[rax+74]
+ cmp eax,02
+ ja TGBTeamorig
+ lea r10,[TGBTeamcool]
+ mov dword ptr [r10+rax*4],5A
+ xor edx,edx
+ sub rsp,20
+ call GameAssembly.dll+627BA0
+ add rsp,20
+ inc dword ptr [TGBTeamrevives]
+ jmp TGBTeamorig
+TGBTeamdown:
+ cmp byte ptr [TGBTeamcycle],01
+ jne TGBTeamwait
+ mov rax,[r8+118]
+ mov eax,[rax+74]
+ cmp eax,02
+ ja TGBTeamorig
+ lea r10,[TGBTeamcool]
+ cmp dword ptr [r10+rax*4],00
+ je TGBTeamwait
+ dec dword ptr [r10+rax*4]
+ jmp TGBTeamorig
+TGBTeamwait:
+ mov rcx,r8
+ xor edx,edx
+ sub rsp,20
+ call GameAssembly.dll+62F000
+ add rsp,20
+ inc dword ptr [TGBTeamhits]
+TGBTeamorig:
+ pop rax
+ pop r9
+ pop r8
+ pop rdx
+ pop rcx
+ db 40 53 48 83 EC 60
+ jmp TGBTeamback
+TGBTeamdelay:
+ dd (float)2.0
+TGBTeamcool:
+ dd 0
+ dd 0
+ dd 0
+TGBTeamhits:
+ dd 0
+TGBTeamcycle:
+ db 0
+TGBTeamrevives:
+ dd 0
+
+GameAssembly.dll+5A9A10:
+ jmp TGBTeammem
+ nop
+TGBTeamback:
+[DISABLE]
+GameAssembly.dll+5A9A10:
+ db 40 53 48 83 EC 60
+unregistersymbol(TGBTeamhits)
+unregistersymbol(TGBTeamcycle)
+unregistersymbol(TGBTeamrevives)
+dealloc(TGBTeammem)
+</AssemblerScript>
+              <CheatEntries>
+                <CheatEntry>
+                  <ID>1902</ID>
+                  <Description>"Revive and repeat  |  Experimental"</Description>
+                  <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+                  <VariableType>Auto Assembler Script</VariableType>
+                  <AssemblerScript>[ENABLE]
+TGBTeamcycle:
+ db 01
+[DISABLE]
+TGBTeamcycle:
+ db 00
+</AssemblerScript>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1504</ID>
+                  <Description>"Force-down requests"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGBTeamhits</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1903</ID>
+                  <Description>"BOT revival requests"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGBTeamrevives</Address>
+                </CheatEntry>
+              </CheatEntries>
+            </CheatEntry>
+          </CheatEntries>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>1705</ID>
+          <Description>"God mode"</Description>
+          <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+-- Display-only toggle.
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+-- No game memory was changed.
+{$asm}
+</AssemblerScript>
+          <CheatEntries>
+            <CheatEntry>
+              <ID>1004</ID>
+              <Description>"Player"</Description>
+              <VariableType>Auto Assembler Script</VariableType>
+              <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+local a=getAddressSafe("TGSoloData11")
+local s=a and readPointer(a)
+if not s or s==0 then error("Start a BOT-only match as host and wait for BOTs detected") end
+{$asm}
+assert(GameAssembly.dll+621090,48 89 5C 24 18)
+alloc(TGBPlayer0mem,1024,GameAssembly.dll+621090)
+label(TGBPlayer0orig)
+label(TGBPlayer0back)
+label(TGBPlayer0loop)
+label(TGBPlayer0human)
+label(TGBPlayer0next)
+TGBPlayer0mem:
+ mov rax,[GameAssembly.dll+378C230]
+ test rax,rax
+ je TGBPlayer0orig
+ mov rax,[rax+B8]
+ test rax,rax
+ je TGBPlayer0orig
+ mov r10,[rax]
+ test r10,r10
+ je TGBPlayer0orig
+ mov r11,[GameAssembly.dll+378F860]
+ test r11,r11
+ je TGBPlayer0orig
+ mov r11,[r11+B8]
+ test r11,r11
+ je TGBPlayer0orig
+ mov r11,[r11]
+ test r11,r11
+ je TGBPlayer0orig
+ cmp rcx,r11
+ jne TGBPlayer0orig
+ mov rax,[r11+128]
+ test rax,rax
+ je TGBPlayer0orig
+ cmp byte ptr [rax+5F],00
+ jne TGBPlayer0orig
+ mov rax,[r11+118]
+ test rax,rax
+ je TGBPlayer0orig
+ mov r11d,[rax+74]
+ cmp r11d,2
+ ja TGBPlayer0orig
+ mov rax,[r10+178]
+ test rax,rax
+ je TGBPlayer0orig
+ cmp [rax+74],r11d
+ jne TGBPlayer0orig
+ mov rax,[r10+2A8]
+ test rax,rax
+ je TGBPlayer0orig
+ mov rax,[rax+58]
+ test rax,rax
+ je TGBPlayer0orig
+ mov r10d,[rax+18]
+ cmp r10d,2
+ jb TGBPlayer0orig
+ cmp r10d,3
+ ja TGBPlayer0orig
+ mov rax,[rax+10]
+ test rax,rax
+ je TGBPlayer0orig
+ cmp [rax+18],r10d
+ jb TGBPlayer0orig
+ add rax,20
+TGBPlayer0loop:
+ cmp dword ptr [rax],2
+ ja TGBPlayer0orig
+ cmp byte ptr [rax+30],00
+ je TGBPlayer0human
+ cmp byte ptr [rax+30],01
+ jne TGBPlayer0orig
+ jmp TGBPlayer0next
+TGBPlayer0human:
+ cmp [rax],r11d
+ jne TGBPlayer0orig
+ mov r11d,FFFFFFFF
+TGBPlayer0next:
+ add rax,54
+ dec r10d
+ jne TGBPlayer0loop
+ cmp r11d,FFFFFFFF
+ jne TGBPlayer0orig
+ xor eax,eax
+ ret
+TGBPlayer0orig:
+ db 48 89 5C 24 18
+ jmp TGBPlayer0back
+GameAssembly.dll+621090:
+ jmp TGBPlayer0mem
+TGBPlayer0back:
+assert(GameAssembly.dll+655440,40 53 56 57 41 55)
+alloc(TGBPlayer1mem,1024,GameAssembly.dll+655440)
+label(TGBPlayer1orig)
+label(TGBPlayer1back)
+label(TGBPlayer1loop)
+label(TGBPlayer1human)
+label(TGBPlayer1next)
+TGBPlayer1mem:
+ mov rax,[GameAssembly.dll+378C230]
+ test rax,rax
+ je TGBPlayer1orig
+ mov rax,[rax+B8]
+ test rax,rax
+ je TGBPlayer1orig
+ mov r10,[rax]
+ test r10,r10
+ je TGBPlayer1orig
+ mov r11,[GameAssembly.dll+378F860]
+ test r11,r11
+ je TGBPlayer1orig
+ mov r11,[r11+B8]
+ test r11,r11
+ je TGBPlayer1orig
+ mov r11,[r11]
+ test r11,r11
+ je TGBPlayer1orig
+ cmp [r11+1B8],rcx
+ jne TGBPlayer1orig
+ mov rax,[r11+128]
+ test rax,rax
+ je TGBPlayer1orig
+ cmp byte ptr [rax+5F],00
+ jne TGBPlayer1orig
+ mov rax,[r11+118]
+ test rax,rax
+ je TGBPlayer1orig
+ mov r11d,[rax+74]
+ cmp r11d,2
+ ja TGBPlayer1orig
+ mov rax,[r10+178]
+ test rax,rax
+ je TGBPlayer1orig
+ cmp [rax+74],r11d
+ jne TGBPlayer1orig
+ mov rax,[r10+2A8]
+ test rax,rax
+ je TGBPlayer1orig
+ mov rax,[rax+58]
+ test rax,rax
+ je TGBPlayer1orig
+ mov r10d,[rax+18]
+ cmp r10d,2
+ jb TGBPlayer1orig
+ cmp r10d,3
+ ja TGBPlayer1orig
+ mov rax,[rax+10]
+ test rax,rax
+ je TGBPlayer1orig
+ cmp [rax+18],r10d
+ jb TGBPlayer1orig
+ add rax,20
+TGBPlayer1loop:
+ cmp dword ptr [rax],2
+ ja TGBPlayer1orig
+ cmp byte ptr [rax+30],00
+ je TGBPlayer1human
+ cmp byte ptr [rax+30],01
+ jne TGBPlayer1orig
+ jmp TGBPlayer1next
+TGBPlayer1human:
+ cmp [rax],r11d
+ jne TGBPlayer1orig
+ mov r11d,FFFFFFFF
+TGBPlayer1next:
+ add rax,54
+ dec r10d
+ jne TGBPlayer1loop
+ cmp r11d,FFFFFFFF
+ jne TGBPlayer1orig
+ xor eax,eax
+ ret
+TGBPlayer1orig:
+ db 40 53 56 57 41 55
+ jmp TGBPlayer1back
+GameAssembly.dll+655440:
+ jmp TGBPlayer1mem
+ nop
+TGBPlayer1back:
+
+[DISABLE]
+GameAssembly.dll+621090:
+ db 48 89 5C 24 18
+dealloc(TGBPlayer0mem)
+GameAssembly.dll+655440:
+ db 40 53 56 57 41 55
+dealloc(TGBPlayer1mem)
+</AssemblerScript>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1005</ID>
+              <Description>"All generators"</Description>
+              <VariableType>Auto Assembler Script</VariableType>
+              <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+local a=getAddressSafe("TGSoloData11")
+local s=a and readPointer(a)
+if not s or s==0 then error("Start a BOT-only match as host and wait for BOTs detected") end
+{$asm}
+assert(GameAssembly.dll+8A2040,48 89 5C 24 18)
+alloc(TGBGen0mem,1024,GameAssembly.dll+8A2040)
+label(TGBGen0orig)
+label(TGBGen0back)
+label(TGBGen0loop)
+label(TGBGen0human)
+label(TGBGen0next)
+TGBGen0mem:
+ mov rax,[GameAssembly.dll+378C230]
+ test rax,rax
+ je TGBGen0orig
+ mov rax,[rax+B8]
+ test rax,rax
+ je TGBGen0orig
+ mov r10,[rax]
+ test r10,r10
+ je TGBGen0orig
+ mov r11,[GameAssembly.dll+378F860]
+ test r11,r11
+ je TGBGen0orig
+ mov r11,[r11+B8]
+ test r11,r11
+ je TGBGen0orig
+ mov r11,[r11]
+ test r11,r11
+ je TGBGen0orig
+ test rcx,rcx
+ je TGBGen0orig
+ mov rax,[r11+128]
+ test rax,rax
+ je TGBGen0orig
+ cmp byte ptr [rax+5F],00
+ jne TGBGen0orig
+ mov rax,[r11+118]
+ test rax,rax
+ je TGBGen0orig
+ mov r11d,[rax+74]
+ cmp r11d,2
+ ja TGBGen0orig
+ mov rax,[r10+178]
+ test rax,rax
+ je TGBGen0orig
+ cmp [rax+74],r11d
+ jne TGBGen0orig
+ mov rax,[r10+2A8]
+ test rax,rax
+ je TGBGen0orig
+ mov rax,[rax+58]
+ test rax,rax
+ je TGBGen0orig
+ mov r10d,[rax+18]
+ cmp r10d,2
+ jb TGBGen0orig
+ cmp r10d,3
+ ja TGBGen0orig
+ mov rax,[rax+10]
+ test rax,rax
+ je TGBGen0orig
+ cmp [rax+18],r10d
+ jb TGBGen0orig
+ add rax,20
+TGBGen0loop:
+ cmp dword ptr [rax],2
+ ja TGBGen0orig
+ cmp byte ptr [rax+30],00
+ je TGBGen0human
+ cmp byte ptr [rax+30],01
+ jne TGBGen0orig
+ jmp TGBGen0next
+TGBGen0human:
+ cmp [rax],r11d
+ jne TGBGen0orig
+ mov r11d,FFFFFFFF
+TGBGen0next:
+ add rax,54
+ dec r10d
+ jne TGBGen0loop
+ cmp r11d,FFFFFFFF
+ jne TGBGen0orig
+ xor eax,eax
+ ret
+TGBGen0orig:
+ db 48 89 5C 24 18
+ jmp TGBGen0back
+GameAssembly.dll+8A2040:
+ jmp TGBGen0mem
+TGBGen0back:
+assert(GameAssembly.dll+8A1B10,40 53 55 56 48 83 EC 60)
+alloc(TGBGen1mem,1024,GameAssembly.dll+8A1B10)
+label(TGBGen1orig)
+label(TGBGen1back)
+label(TGBGen1loop)
+label(TGBGen1human)
+label(TGBGen1next)
+TGBGen1mem:
+ mov rax,[GameAssembly.dll+378C230]
+ test rax,rax
+ je TGBGen1orig
+ mov rax,[rax+B8]
+ test rax,rax
+ je TGBGen1orig
+ mov r10,[rax]
+ test r10,r10
+ je TGBGen1orig
+ mov r11,[GameAssembly.dll+378F860]
+ test r11,r11
+ je TGBGen1orig
+ mov r11,[r11+B8]
+ test r11,r11
+ je TGBGen1orig
+ mov r11,[r11]
+ test r11,r11
+ je TGBGen1orig
+ test rcx,rcx
+ je TGBGen1orig
+ mov rax,[r11+128]
+ test rax,rax
+ je TGBGen1orig
+ cmp byte ptr [rax+5F],00
+ jne TGBGen1orig
+ mov rax,[r11+118]
+ test rax,rax
+ je TGBGen1orig
+ mov r11d,[rax+74]
+ cmp r11d,2
+ ja TGBGen1orig
+ mov rax,[r10+178]
+ test rax,rax
+ je TGBGen1orig
+ cmp [rax+74],r11d
+ jne TGBGen1orig
+ mov rax,[r10+2A8]
+ test rax,rax
+ je TGBGen1orig
+ mov rax,[rax+58]
+ test rax,rax
+ je TGBGen1orig
+ mov r10d,[rax+18]
+ cmp r10d,2
+ jb TGBGen1orig
+ cmp r10d,3
+ ja TGBGen1orig
+ mov rax,[rax+10]
+ test rax,rax
+ je TGBGen1orig
+ cmp [rax+18],r10d
+ jb TGBGen1orig
+ add rax,20
+TGBGen1loop:
+ cmp dword ptr [rax],2
+ ja TGBGen1orig
+ cmp byte ptr [rax+30],00
+ je TGBGen1human
+ cmp byte ptr [rax+30],01
+ jne TGBGen1orig
+ jmp TGBGen1next
+TGBGen1human:
+ cmp [rax],r11d
+ jne TGBGen1orig
+ mov r11d,FFFFFFFF
+TGBGen1next:
+ add rax,54
+ dec r10d
+ jne TGBGen1loop
+ cmp r11d,FFFFFFFF
+ jne TGBGen1orig
+ xor eax,eax
+ ret
+TGBGen1orig:
+ db 40 53 55 56 48 83 EC 60
+ jmp TGBGen1back
+GameAssembly.dll+8A1B10:
+ jmp TGBGen1mem
+ nop
+ nop
+ nop
+TGBGen1back:
+
+[DISABLE]
+GameAssembly.dll+8A2040:
+ db 48 89 5C 24 18
+dealloc(TGBGen0mem)
+GameAssembly.dll+8A1B10:
+ db 40 53 55 56 48 83 EC 60
+dealloc(TGBGen1mem)
+</AssemblerScript>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1006</ID>
+              <Description>"All BOTs  |  Individual settings below"</Description>
+              <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+              <VariableType>Auto Assembler Script</VariableType>
+              <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+local a=getAddressSafe("TGSoloData11")
+local s=a and readPointer(a)
+if not s or s==0 then error("Start a BOT-only match as host and wait for BOTs detected") end
+{$asm}
+assert(GameAssembly.dll+620B80,48 89 5C 24 18)
+alloc(TGBAlly0mem,1024,GameAssembly.dll+620B80)
+label(TGBAlly0orig)
+label(TGBAlly0back)
+label(TGBAlly0loop)
+label(TGBAlly0human)
+label(TGBAlly0next)
+label(TGBAlly0one)
+label(TGBAlly0two)
+label(TGBAlly0higher)
+label(TGBAlly0second)
+label(TGBAlly0protect)
+registersymbol(TGBAlly0one)
+registersymbol(TGBAlly0two)
+TGBAlly0mem:
+ push rdx
+ mov rax,[GameAssembly.dll+378C230]
+ test rax,rax
+ je TGBAlly0orig
+ mov rax,[rax+B8]
+ test rax,rax
+ je TGBAlly0orig
+ mov r10,[rax]
+ test r10,r10
+ je TGBAlly0orig
+ mov r11,[GameAssembly.dll+378F860]
+ test r11,r11
+ je TGBAlly0orig
+ mov r11,[r11+B8]
+ test r11,r11
+ je TGBAlly0orig
+ mov r11,[r11]
+ test r11,r11
+ je TGBAlly0orig
+ test rcx,rcx
+ je TGBAlly0orig
+ mov rax,[r11+128]
+ test rax,rax
+ je TGBAlly0orig
+ cmp byte ptr [rax+5F],00
+ jne TGBAlly0orig
+ mov rax,[r11+118]
+ test rax,rax
+ je TGBAlly0orig
+ mov r11d,[rax+74]
+ cmp r11d,2
+ ja TGBAlly0orig
+ mov rax,[r10+178]
+ test rax,rax
+ je TGBAlly0orig
+ cmp [rax+74],r11d
+ jne TGBAlly0orig
+ mov rax,[rcx+128]
+ test rax,rax
+ je TGBAlly0orig
+ cmp byte ptr [rax+5F],01
+ jne TGBAlly0orig
+ mov rax,[rcx+118]
+ test rax,rax
+ je TGBAlly0orig
+ mov edx,[rax+74]
+ cmp edx,2
+ ja TGBAlly0orig
+ cmp edx,r11d
+ je TGBAlly0orig
+ mov rax,[r10+2A8]
+ test rax,rax
+ je TGBAlly0orig
+ mov rax,[rax+58]
+ test rax,rax
+ je TGBAlly0orig
+ mov r10d,[rax+18]
+ cmp r10d,2
+ jb TGBAlly0orig
+ cmp r10d,3
+ ja TGBAlly0orig
+ mov rax,[rax+10]
+ test rax,rax
+ je TGBAlly0orig
+ cmp [rax+18],r10d
+ jb TGBAlly0orig
+ add rax,20
+TGBAlly0loop:
+ cmp dword ptr [rax],2
+ ja TGBAlly0orig
+ cmp byte ptr [rax+30],00
+ je TGBAlly0human
+ cmp byte ptr [rax+30],01
+ jne TGBAlly0orig
+ cmp byte ptr [rax],dl
+ ja TGBAlly0next
+ jb TGBAlly0higher
+ or edx,200
+ jmp TGBAlly0next
+TGBAlly0higher:
+ or edx,100
+ jmp TGBAlly0next
+TGBAlly0human:
+ cmp [rax],r11d
+ jne TGBAlly0orig
+ mov r11d,FFFFFFFF
+TGBAlly0next:
+ add rax,54
+ dec r10d
+ jne TGBAlly0loop
+ cmp r11d,FFFFFFFF
+ jne TGBAlly0orig
+ test edx,200
+ je TGBAlly0orig
+ test edx,100
+ jne TGBAlly0second
+ cmp byte ptr [TGBAlly0one],01
+ jne TGBAlly0orig
+ jmp TGBAlly0protect
+TGBAlly0second:
+ cmp byte ptr [TGBAlly0two],01
+ jne TGBAlly0orig
+TGBAlly0protect:
+ pop rdx
+ xor eax,eax
+ ret
+TGBAlly0orig:
+ pop rdx
+ db 48 89 5C 24 18
+ jmp TGBAlly0back
+TGBAlly0one:
+ db 01
+TGBAlly0two:
+ db 01
+GameAssembly.dll+620B80:
+ jmp TGBAlly0mem
+TGBAlly0back:
+
+[DISABLE]
+unregistersymbol(TGBAlly0one)
+unregistersymbol(TGBAlly0two)
+GameAssembly.dll+620B80:
+ db 48 89 5C 24 18
+dealloc(TGBAlly0mem)
+</AssemblerScript>
+              <CheatEntries>
+                <CheatEntry>
+                  <ID>1007</ID>
+                  <Description>"BOT 1 slot (-1 = absent)"</Description>
+                  <ShowAsSigned>1</ShowAsSigned>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+38</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1008</ID>
+                  <Description>"BOT 1 protection"</Description>
+                  <VariableType>Byte</VariableType>
+                  <Address>TGBAlly0one</Address>
+                  <DropDownList ReadOnly="1" DisplayValueAsItem="1">0:Off
+1:On</DropDownList>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1009</ID>
+                  <Description>"BOT 2 slot (-1 = absent)"</Description>
+                  <ShowAsSigned>1</ShowAsSigned>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+3C</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1010</ID>
+                  <Description>"BOT 2 protection"</Description>
+                  <VariableType>Byte</VariableType>
+                  <Address>TGBAlly0two</Address>
+                  <DropDownList ReadOnly="1" DisplayValueAsItem="1">0:Off
+1:On</DropDownList>
+                </CheatEntry>
+              </CheatEntries>
+            </CheatEntry>
+          </CheatEntries>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>1605</ID>
+          <Description>"My last result  |  Enable before results"</Description>
+          <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>[ENABLE]
+assert(GameAssembly.dll+7E1490,48 89 5C 24 08)
+alloc(TGPersonal,1024,GameAssembly.dll+7E1490)
+label(TGResults)
+label(TGReturnResult)
+registersymbol(TGResults)
+TGPersonal:
+ mov eax,[rsp+28]
+ mov [TGResults+04],eax
+ movzx eax,byte ptr [rsp+30]
+ mov [TGResults+08],eax
+ mov eax,[rcx]
+ mov [TGResults+0C],eax
+ mov eax,[rcx+58]
+ mov [TGResults+10],eax
+ mov eax,[rcx+9C]
+ mov [TGResults+14],eax
+ mov eax,[rcx+C4]
+ mov [TGResults+18],eax
+ mov eax,[rcx+D4]
+ mov [TGResults+1C],eax
+ inc dword ptr [TGResults]
+ db 48 89 5C 24 08
+ jmp TGReturnResult
+TGResults:
+ dd 0
+ dd FFFFFFFF
+ dd 0
+ dd 0
+ dd 0
+ dd 0
+ dd 0
+ dd 0
+GameAssembly.dll+7E1490:
+ jmp TGPersonal
+TGReturnResult:
+[DISABLE]
+GameAssembly.dll+7E1490:
+ db 48 89 5C 24 08
+unregistersymbol(TGResults)
+dealloc(TGPersonal)
+</AssemblerScript>
+          <CheatEntries>
+            <CheatEntry>
+              <ID>1607</ID>
+              <Description>"Recorded title"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TGResults+4</Address>
+              <DropDownList ReadOnly="1" DisplayValueAsItem="1">4294967295:Waiting for result
+0:0 - None
+1:1 - Slayer
+2:2 - Terminator
+3:3 - HawkEye
+4:4 - Guardian
+5:5 - Dynamo
+6:6 - Mechanic
+7:7 - Handler (指揮官 / 操控者)
+8:8 - LastStand
+9:9 - Cursed
+10:10 - Runner
+11:11 - Survivor
+12:12 - BestFriend
+13:13 - GoodLuck</DropDownList>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1606</ID>
+              <Description>"Results captured"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TGResults+0</Address>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1608</ID>
+              <Description>"MVP (1 = yes)"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TGResults+8</Address>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1609</ID>
+              <Description>"My slot"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TGResults+C</Address>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1610</ID>
+              <Description>"Kills"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TGResults+10</Address>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1611</ID>
+              <Description>"Damage"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TGResults+14</Address>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1612</ID>
+              <Description>"Cooperative actions"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TGResults+18</Address>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1613</ID>
+              <Description>"Generator HP repaired"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TGResults+1C</Address>
+            </CheatEntry>
+          </CheatEntries>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>1069</ID>
+          <Description>"Badge progress  |  Display only"</Description>
+          <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+          <GroupHeader>1</GroupHeader>
+          <CheatEntries>
+            <CheatEntry>
+              <ID>1070</ID>
+              <Description>"Unlocked badges / 35"</Description>
+              <ShowAsSigned>1</ShowAsSigned>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TGSoloData11+E0</Address>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1071</ID>
+              <Description>"Play Count"</Description>
+              <ShowAsSigned>1</ShowAsSigned>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TGSoloData11+80</Address>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1079</ID>
+              <Description>"Slayer / 屠殺者"</Description>
+              <ShowAsSigned>1</ShowAsSigned>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TGSoloData11+A0</Address>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1081</ID>
+              <Description>"Terminator / 終結者"</Description>
+              <ShowAsSigned>1</ShowAsSigned>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TGSoloData11+A8</Address>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1087</ID>
+              <Description>"Handler / 指揮官（操控者）"</Description>
+              <ShowAsSigned>1</ShowAsSigned>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TGSoloData11+C0</Address>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1091</ID>
+              <Description>"Survivor / 倖存者"</Description>
+              <ShowAsSigned>1</ShowAsSigned>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TGSoloData11+D0</Address>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1093</ID>
+              <Description>"MVP"</Description>
+              <ShowAsSigned>1</ShowAsSigned>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TGSoloData11+D8</Address>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>2002</ID>
+              <Description>"No BOT counters"</Description>
+              <Options moHideChildren="1" />
+              <VariableType>Auto Assembler Script</VariableType>
+              <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+-- Display-only toggle.
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+-- No game memory was changed.
+{$asm}
+</AssemblerScript>
+              <CheatEntries>
+                <CheatEntry>
+                  <ID>1073</ID>
+                  <Description>"Host"</Description>
+                  <ShowAsSigned>1</ShowAsSigned>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+88</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1080</ID>
+                  <Description>"Slayer"</Description>
+                  <ShowAsSigned>1</ShowAsSigned>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+A4</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1082</ID>
+                  <Description>"Terminator"</Description>
+                  <ShowAsSigned>1</ShowAsSigned>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+AC</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1084</ID>
+                  <Description>"Hawk Eye"</Description>
+                  <ShowAsSigned>1</ShowAsSigned>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+B4</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1086</ID>
+                  <Description>"Dynamo"</Description>
+                  <ShowAsSigned>1</ShowAsSigned>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+BC</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1088</ID>
+                  <Description>"Handler"</Description>
+                  <ShowAsSigned>1</ShowAsSigned>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+C4</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1090</ID>
+                  <Description>"Runner"</Description>
+                  <ShowAsSigned>1</ShowAsSigned>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+CC</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1092</ID>
+                  <Description>"Survivor"</Description>
+                  <ShowAsSigned>1</ShowAsSigned>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+D4</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1094</ID>
+                  <Description>"MVP"</Description>
+                  <ShowAsSigned>1</ShowAsSigned>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+DC</Address>
+                </CheatEntry>
+              </CheatEntries>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>2001</ID>
+              <Description>"Other badge counters"</Description>
+              <Options moHideChildren="1" />
+              <VariableType>Auto Assembler Script</VariableType>
+              <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+-- Display-only toggle.
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+-- No game memory was changed.
+{$asm}
+</AssemblerScript>
+              <CheatEntries>
+                <CheatEntry>
+                  <ID>1072</ID>
+                  <Description>"Host Count"</Description>
+                  <ShowAsSigned>1</ShowAsSigned>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+84</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1074</ID>
+                  <Description>"Melee Kill Count"</Description>
+                  <ShowAsSigned>1</ShowAsSigned>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+8C</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1075</ID>
+                  <Description>"Crossbow Kill Count"</Description>
+                  <ShowAsSigned>1</ShowAsSigned>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+90</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1076</ID>
+                  <Description>"Raven Play Count"</Description>
+                  <ShowAsSigned>1</ShowAsSigned>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+94</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1077</ID>
+                  <Description>"Mami Play Count"</Description>
+                  <ShowAsSigned>1</ShowAsSigned>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+98</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1078</ID>
+                  <Description>"Boin55Generator Upgrade Count"</Description>
+                  <ShowAsSigned>1</ShowAsSigned>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+9C</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1083</ID>
+                  <Description>"Hawk Eye Count"</Description>
+                  <ShowAsSigned>1</ShowAsSigned>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+B0</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1085</ID>
+                  <Description>"Dynamo Count"</Description>
+                  <ShowAsSigned>1</ShowAsSigned>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+B8</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1089</ID>
+                  <Description>"Runner Count"</Description>
+                  <ShowAsSigned>1</ShowAsSigned>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+C8</Address>
+                </CheatEntry>
+              </CheatEntries>
+            </CheatEntry>
+          </CheatEntries>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>1706</ID>
+          <Description>"Advanced scoring controls"</Description>
+          <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+-- Display-only toggle.
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+-- No game memory was changed.
+{$asm}
+</AssemblerScript>
+          <CheatEntries>
+            <CheatEntry>
+              <ID>1601</ID>
+              <Description>"Pause my kill credit | Total and daily | Terminator"</Description>
+              <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+              <VariableType>Auto Assembler Script</VariableType>
+              <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+local a=getAddressSafe("TGSoloData11")
+local s=a and readPointer(a)
+if not s or s==0 then error("Start a BOT-only match as host and wait for BOTs detected") end
+{$asm}
+assert(GameAssembly.dll+5E98C3,FF 44 99 20 48 8B 8F 50 01 00 00)
+alloc(TGKillStopmem,2048,GameAssembly.dll+5E98C3)
+label(TGKillStoploop)
+label(TGKillStophuman)
+label(TGKillStopnext)
+label(TGKillStoporig)
+label(TGKillStopback)
+label(TGKillStophits)
+registersymbol(TGKillStophits)
+TGKillStopmem:
+ push rax
+ push r10
+ push r11
+ mov rax,[GameAssembly.dll+378C230]
+ test rax,rax
+ je TGKillStoporig
+ mov rax,[rax+B8]
+ test rax,rax
+ je TGKillStoporig
+ mov r10,[rax]
+ test r10,r10
+ je TGKillStoporig
+ mov r11,[GameAssembly.dll+378F860]
+ test r11,r11
+ je TGKillStoporig
+ mov r11,[r11+B8]
+ test r11,r11
+ je TGKillStoporig
+ mov r11,[r11]
+ test r11,r11
+ je TGKillStoporig
+ mov rax,[r11+128]
+ test rax,rax
+ je TGKillStoporig
+ cmp byte ptr [rax+5F],00
+ jne TGKillStoporig
+ mov rax,[r11+118]
+ test rax,rax
+ je TGKillStoporig
+ mov r11d,[rax+74]
+ cmp r11d,2
+ ja TGKillStoporig
+ cmp ebx,r11d
+ jne TGKillStoporig
+ cmp rdi,r10
+ jne TGKillStoporig
+ mov rax,[r10+178]
+ test rax,rax
+ je TGKillStoporig
+ cmp [rax+74],r11d
+ jne TGKillStoporig
+ mov rax,[r10+2A8]
+ test rax,rax
+ je TGKillStoporig
+ mov rax,[rax+58]
+ test rax,rax
+ je TGKillStoporig
+ mov r10d,[rax+18]
+ cmp r10d,2
+ jb TGKillStoporig
+ cmp r10d,3
+ ja TGKillStoporig
+ mov rax,[rax+10]
+ test rax,rax
+ je TGKillStoporig
+ cmp [rax+18],r10d
+ jb TGKillStoporig
+ add rax,20
+TGKillStoploop:
+ cmp dword ptr [rax],2
+ ja TGKillStoporig
+ cmp byte ptr [rax+30],00
+ je TGKillStophuman
+ cmp byte ptr [rax+30],01
+ jne TGKillStoporig
+ jmp TGKillStopnext
+TGKillStophuman:
+ cmp [rax],r11d
+ jne TGKillStoporig
+ mov r11d,FFFFFFFF
+TGKillStopnext:
+ add rax,54
+ dec r10d
+ jne TGKillStoploop
+ cmp r11d,FFFFFFFF
+ jne TGKillStoporig
+ inc dword ptr [TGKillStophits]
+ pop r11
+ pop r10
+ pop rax
+ jmp GameAssembly.dll+5E98E4
+TGKillStoporig:
+ pop r11
+ pop r10
+ pop rax
+ db FF 44 99 20 48 8B 8F 50 01 00 00
+ jmp TGKillStopback
+TGKillStophits:
+ dd 0
+GameAssembly.dll+5E98C3:
+ jmp TGKillStopmem
+ nop
+ nop
+ nop
+ nop
+ nop
+ nop
+TGKillStopback:
+[DISABLE]
+GameAssembly.dll+5E98C3:
+ db FF 44 99 20 48 8B 8F 50 01 00 00
+unregistersymbol(TGKillStophits)
+dealloc(TGKillStopmem)
+</AssemblerScript>
+              <CheatEntries>
+                <CheatEntry>
+                  <ID>1602</ID>
+                  <Description>"Skipped credit events since activation"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGKillStophits</Address>
+                </CheatEntry>
+              </CheatEntries>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1603</ID>
+              <Description>"Pause my damage credit | Slayer | Enemy HP still drops"</Description>
+              <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+              <VariableType>Auto Assembler Script</VariableType>
+              <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+local a=getAddressSafe("TGSoloData11")
+local s=a and readPointer(a)
+if not s or s==0 then error("Start a BOT-only match as host and wait for BOTs detected") end
+{$asm}
+assert(GameAssembly.dll+5E7215,01 74 99 20 48 8B 8F 60 01 00 00)
+alloc(TGDmgStopmem,2048,GameAssembly.dll+5E7215)
+label(TGDmgStoploop)
+label(TGDmgStophuman)
+label(TGDmgStopnext)
+label(TGDmgStoporig)
+label(TGDmgStopback)
+label(TGDmgStophits)
+registersymbol(TGDmgStophits)
+TGDmgStopmem:
+ push rax
+ push r10
+ push r11
+ mov rax,[GameAssembly.dll+378C230]
+ test rax,rax
+ je TGDmgStoporig
+ mov rax,[rax+B8]
+ test rax,rax
+ je TGDmgStoporig
+ mov r10,[rax]
+ test r10,r10
+ je TGDmgStoporig
+ mov r11,[GameAssembly.dll+378F860]
+ test r11,r11
+ je TGDmgStoporig
+ mov r11,[r11+B8]
+ test r11,r11
+ je TGDmgStoporig
+ mov r11,[r11]
+ test r11,r11
+ je TGDmgStoporig
+ mov rax,[r11+128]
+ test rax,rax
+ je TGDmgStoporig
+ cmp byte ptr [rax+5F],00
+ jne TGDmgStoporig
+ mov rax,[r11+118]
+ test rax,rax
+ je TGDmgStoporig
+ mov r11d,[rax+74]
+ cmp r11d,2
+ ja TGDmgStoporig
+ cmp ebx,r11d
+ jne TGDmgStoporig
+ cmp rdi,r10
+ jne TGDmgStoporig
+ mov rax,[r10+178]
+ test rax,rax
+ je TGDmgStoporig
+ cmp [rax+74],r11d
+ jne TGDmgStoporig
+ mov rax,[r10+2A8]
+ test rax,rax
+ je TGDmgStoporig
+ mov rax,[rax+58]
+ test rax,rax
+ je TGDmgStoporig
+ mov r10d,[rax+18]
+ cmp r10d,2
+ jb TGDmgStoporig
+ cmp r10d,3
+ ja TGDmgStoporig
+ mov rax,[rax+10]
+ test rax,rax
+ je TGDmgStoporig
+ cmp [rax+18],r10d
+ jb TGDmgStoporig
+ add rax,20
+TGDmgStoploop:
+ cmp dword ptr [rax],2
+ ja TGDmgStoporig
+ cmp byte ptr [rax+30],00
+ je TGDmgStophuman
+ cmp byte ptr [rax+30],01
+ jne TGDmgStoporig
+ jmp TGDmgStopnext
+TGDmgStophuman:
+ cmp [rax],r11d
+ jne TGDmgStoporig
+ mov r11d,FFFFFFFF
+TGDmgStopnext:
+ add rax,54
+ dec r10d
+ jne TGDmgStoploop
+ cmp r11d,FFFFFFFF
+ jne TGDmgStoporig
+ inc dword ptr [TGDmgStophits]
+ pop r11
+ pop r10
+ pop rax
+ mov rcx,[rdi+160]
+ jmp TGDmgStopback
+TGDmgStoporig:
+ pop r11
+ pop r10
+ pop rax
+ db 01 74 99 20 48 8B 8F 60 01 00 00
+ jmp TGDmgStopback
+TGDmgStophits:
+ dd 0
+GameAssembly.dll+5E7215:
+ jmp TGDmgStopmem
+ nop
+ nop
+ nop
+ nop
+ nop
+ nop
+TGDmgStopback:
+[DISABLE]
+GameAssembly.dll+5E7215:
+ db 01 74 99 20 48 8B 8F 60 01 00 00
+unregistersymbol(TGDmgStophits)
+dealloc(TGDmgStopmem)
+</AssemblerScript>
+              <CheatEntries>
+                <CheatEntry>
+                  <ID>1604</ID>
+                  <Description>"Skipped credit events since activation"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGDmgStophits</Address>
+                </CheatEntry>
+              </CheatEntries>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1807</ID>
+              <Description>"BOT scoring"</Description>
+              <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+              <VariableType>Auto Assembler Script</VariableType>
+              <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+-- Display-only toggle.
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+-- No game memory was changed.
+{$asm}
+</AssemblerScript>
+              <CheatEntries>
+                <CheatEntry>
+                  <ID>1808</ID>
+                  <Description>"Pause BOT kills | Total and daily"</Description>
+                  <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+                  <VariableType>Auto Assembler Script</VariableType>
+                  <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+local a=getAddressSafe("TGSoloData11")
+local s=a and readPointer(a)
+if not s or s==0 then error("Start a BOT-only match as host and wait for BOTs detected") end
+{$asm}
+assert(GameAssembly.dll+5E98AA,48 8B 8F 48 01 00 00)
+alloc(TGBKillsmem,2048,GameAssembly.dll+5E98AA)
+label(TGBKillsloop)
+label(TGBKillshuman)
+label(TGBKillsnext)
+label(TGBKillsorig)
+label(TGBKillshits)
+label(TGBKillsback)
+registersymbol(TGBKillshits)
+TGBKillsmem:
+ push r8
+ xor r8d,r8d
+ push rax
+ push r10
+ push r11
+ mov rax,[GameAssembly.dll+378C230]
+ test rax,rax
+ je TGBKillsorig
+ mov rax,[rax+B8]
+ test rax,rax
+ je TGBKillsorig
+ mov r10,[rax]
+ test r10,r10
+ je TGBKillsorig
+ mov r11,[GameAssembly.dll+378F860]
+ test r11,r11
+ je TGBKillsorig
+ mov r11,[r11+B8]
+ test r11,r11
+ je TGBKillsorig
+ mov r11,[r11]
+ test r11,r11
+ je TGBKillsorig
+ mov rax,[r11+128]
+ test rax,rax
+ je TGBKillsorig
+ cmp byte ptr [rax+5F],00
+ jne TGBKillsorig
+ mov rax,[r11+118]
+ test rax,rax
+ je TGBKillsorig
+ mov r11d,[rax+74]
+ cmp r11d,2
+ ja TGBKillsorig
+ cmp rdi,r10
+ jne TGBKillsorig
+ cmp ebx,r11d
+ je TGBKillsorig
+ mov rax,[r10+178]
+ test rax,rax
+ je TGBKillsorig
+ cmp [rax+74],r11d
+ jne TGBKillsorig
+ mov rax,[r10+2A8]
+ test rax,rax
+ je TGBKillsorig
+ mov rax,[rax+58]
+ test rax,rax
+ je TGBKillsorig
+ mov r10d,[rax+18]
+ cmp r10d,2
+ jb TGBKillsorig
+ cmp r10d,3
+ ja TGBKillsorig
+ mov rax,[rax+10]
+ test rax,rax
+ je TGBKillsorig
+ cmp [rax+18],r10d
+ jb TGBKillsorig
+ add rax,20
+TGBKillsloop:
+ cmp dword ptr [rax],2
+ ja TGBKillsorig
+ cmp byte ptr [rax+30],00
+ je TGBKillshuman
+ cmp byte ptr [rax+30],01
+ jne TGBKillsorig
+ cmp [rax],ebx
+ jne TGBKillsnext
+ mov r8d,01
+ jmp TGBKillsnext
+TGBKillshuman:
+ cmp [rax],r11d
+ jne TGBKillsorig
+ mov r11d,FFFFFFFF
+TGBKillsnext:
+ add rax,54
+ dec r10d
+ jne TGBKillsloop
+ cmp r11d,FFFFFFFF
+ jne TGBKillsorig
+ test r8d,r8d
+ je TGBKillsorig
+ inc dword ptr [TGBKillshits]
+ pop r11
+ pop r10
+ pop rax
+ pop r8
+ jmp GameAssembly.dll+5E98E4
+TGBKillsorig:
+ pop r11
+ pop r10
+ pop rax
+ pop r8
+ db 48 8B 8F 48 01 00 00
+ jmp TGBKillsback
+TGBKillshits:
+ dd 0
+GameAssembly.dll+5E98AA:
+ jmp TGBKillsmem
+ nop
+ nop
+TGBKillsback:
+[DISABLE]
+GameAssembly.dll+5E98AA:
+ db 48 8B 8F 48 01 00 00
+unregistersymbol(TGBKillshits)
+dealloc(TGBKillsmem)
+</AssemblerScript>
+                  <CheatEntries>
+                    <CheatEntry>
+                      <ID>1809</ID>
+                      <Description>"Skipped BOT credits"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TGBKillshits</Address>
+                    </CheatEntry>
+                  </CheatEntries>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1810</ID>
+                  <Description>"Pause BOT damage credit"</Description>
+                  <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+                  <VariableType>Auto Assembler Script</VariableType>
+                  <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+local a=getAddressSafe("TGSoloData11")
+local s=a and readPointer(a)
+if not s or s==0 then error("Start a BOT-only match as host and wait for BOTs detected") end
+{$asm}
+assert(GameAssembly.dll+5E71FC,48 8B 8F 58 01 00 00)
+alloc(TGBDamagemem,2048,GameAssembly.dll+5E71FC)
+label(TGBDamageloop)
+label(TGBDamagehuman)
+label(TGBDamagenext)
+label(TGBDamageorig)
+label(TGBDamagehits)
+label(TGBDamageback)
+registersymbol(TGBDamagehits)
+TGBDamagemem:
+ push r8
+ xor r8d,r8d
+ push rax
+ push r10
+ push r11
+ mov rax,[GameAssembly.dll+378C230]
+ test rax,rax
+ je TGBDamageorig
+ mov rax,[rax+B8]
+ test rax,rax
+ je TGBDamageorig
+ mov r10,[rax]
+ test r10,r10
+ je TGBDamageorig
+ mov r11,[GameAssembly.dll+378F860]
+ test r11,r11
+ je TGBDamageorig
+ mov r11,[r11+B8]
+ test r11,r11
+ je TGBDamageorig
+ mov r11,[r11]
+ test r11,r11
+ je TGBDamageorig
+ mov rax,[r11+128]
+ test rax,rax
+ je TGBDamageorig
+ cmp byte ptr [rax+5F],00
+ jne TGBDamageorig
+ mov rax,[r11+118]
+ test rax,rax
+ je TGBDamageorig
+ mov r11d,[rax+74]
+ cmp r11d,2
+ ja TGBDamageorig
+ cmp rdi,r10
+ jne TGBDamageorig
+ cmp ebx,r11d
+ je TGBDamageorig
+ mov rax,[r10+178]
+ test rax,rax
+ je TGBDamageorig
+ cmp [rax+74],r11d
+ jne TGBDamageorig
+ mov rax,[r10+2A8]
+ test rax,rax
+ je TGBDamageorig
+ mov rax,[rax+58]
+ test rax,rax
+ je TGBDamageorig
+ mov r10d,[rax+18]
+ cmp r10d,2
+ jb TGBDamageorig
+ cmp r10d,3
+ ja TGBDamageorig
+ mov rax,[rax+10]
+ test rax,rax
+ je TGBDamageorig
+ cmp [rax+18],r10d
+ jb TGBDamageorig
+ add rax,20
+TGBDamageloop:
+ cmp dword ptr [rax],2
+ ja TGBDamageorig
+ cmp byte ptr [rax+30],00
+ je TGBDamagehuman
+ cmp byte ptr [rax+30],01
+ jne TGBDamageorig
+ cmp [rax],ebx
+ jne TGBDamagenext
+ mov r8d,01
+ jmp TGBDamagenext
+TGBDamagehuman:
+ cmp [rax],r11d
+ jne TGBDamageorig
+ mov r11d,FFFFFFFF
+TGBDamagenext:
+ add rax,54
+ dec r10d
+ jne TGBDamageloop
+ cmp r11d,FFFFFFFF
+ jne TGBDamageorig
+ test r8d,r8d
+ je TGBDamageorig
+ inc dword ptr [TGBDamagehits]
+ pop r11
+ pop r10
+ pop rax
+ pop r8
+ mov rcx,[rdi+160]
+ jmp GameAssembly.dll+5E7220
+TGBDamageorig:
+ pop r11
+ pop r10
+ pop rax
+ pop r8
+ db 48 8B 8F 58 01 00 00
+ jmp TGBDamageback
+TGBDamagehits:
+ dd 0
+GameAssembly.dll+5E71FC:
+ jmp TGBDamagemem
+ nop
+ nop
+TGBDamageback:
+[DISABLE]
+GameAssembly.dll+5E71FC:
+ db 48 8B 8F 58 01 00 00
+unregistersymbol(TGBDamagehits)
+dealloc(TGBDamagemem)
+</AssemblerScript>
+                  <CheatEntries>
+                    <CheatEntry>
+                      <ID>1811</ID>
+                      <Description>"Skipped BOT credits"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TGBDamagehits</Address>
+                    </CheatEntry>
+                  </CheatEntries>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1812</ID>
+                  <Description>"Zero BOT title scores  |  Excludes MVP"</Description>
+                  <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+                  <VariableType>Auto Assembler Script</VariableType>
+                  <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+local a=getAddressSafe("TGSoloData11")
+local s=a and readPointer(a)
+if not s or s==0 then error("Start a BOT-only match as host and wait for BOTs detected") end
+{$asm}
+assert(GameAssembly.dll+60CE47,E8 44 26 00 00)
+alloc(TGBScoremem,2048,GameAssembly.dll+60CE47)
+label(TGBScoreloop)
+label(TGBScorehuman)
+label(TGBScorenext)
+label(TGBScorerow)
+label(TGBScorecol)
+label(TGBScoreadvance)
+label(TGBScorenextrow)
+label(TGBScoreorig)
+label(TGBScorehits)
+label(TGBScoreback)
+registersymbol(TGBScorehits)
+TGBScoremem:
+ call GameAssembly.dll+60F490
+ mov rax,[GameAssembly.dll+378C230]
+ test rax,rax
+ je TGBScoreorig
+ mov rax,[rax+B8]
+ test rax,rax
+ je TGBScoreorig
+ mov r10,[rax]
+ test r10,r10
+ je TGBScoreorig
+ mov r11,[GameAssembly.dll+378F860]
+ test r11,r11
+ je TGBScoreorig
+ mov r11,[r11+B8]
+ test r11,r11
+ je TGBScoreorig
+ mov r11,[r11]
+ test r11,r11
+ je TGBScoreorig
+ mov rax,[r11+128]
+ test rax,rax
+ je TGBScoreorig
+ cmp byte ptr [rax+5F],00
+ jne TGBScoreorig
+ mov rax,[r11+118]
+ test rax,rax
+ je TGBScoreorig
+ mov r11d,[rax+74]
+ cmp r11d,2
+ ja TGBScoreorig
+ mov rax,[r10+178]
+ test rax,rax
+ je TGBScoreorig
+ cmp [rax+74],r11d
+ jne TGBScoreorig
+ mov rax,[r10+2A8]
+ test rax,rax
+ je TGBScoreorig
+ mov rax,[rax+58]
+ test rax,rax
+ je TGBScoreorig
+ mov r10d,[rax+18]
+ cmp r10d,2
+ jb TGBScoreorig
+ cmp r10d,3
+ ja TGBScoreorig
+ mov rax,[rax+10]
+ test rax,rax
+ je TGBScoreorig
+ cmp [rax+18],r10d
+ jb TGBScoreorig
+ add rax,20
+TGBScoreloop:
+ cmp dword ptr [rax],2
+ ja TGBScoreorig
+ cmp byte ptr [rax+30],00
+ je TGBScorehuman
+ cmp byte ptr [rax+30],01
+ jne TGBScoreorig
+ jmp TGBScorenext
+TGBScorehuman:
+ cmp [rax],r11d
+ jne TGBScoreorig
+ mov r11d,FFFFFFFF
+TGBScorenext:
+ add rax,54
+ dec r10d
+ jne TGBScoreloop
+ cmp r11d,FFFFFFFF
+ jne TGBScoreorig
+ test r12,r12
+ je TGBScoreorig
+ test rsi,rsi
+ je TGBScoreorig
+ mov ecx,[r12+18]
+ cmp ecx,02
+ jb TGBScoreorig
+ cmp ecx,03
+ ja TGBScoreorig
+ mov edx,[rsi+18]
+ cmp edx,01
+ jb TGBScoreorig
+ cmp edx,10
+ ja TGBScoreorig
+TGBScorerow:
+ dec edx
+ mov r8,[rsi+rdx*8+20]
+ test r8,r8
+ je TGBScorenextrow
+ cmp [r8+18],ecx
+ jne TGBScorenextrow
+ xor r9d,r9d
+ lea r10,[r12+40]
+TGBScorecol:
+ cmp byte ptr [r10],01
+ jne TGBScoreadvance
+ mov dword ptr [r8+r9*4+20],00
+ inc dword ptr [TGBScorehits]
+TGBScoreadvance:
+ add r10,130
+ inc r9d
+ cmp r9d,ecx
+ jb TGBScorecol
+TGBScorenextrow:
+ test edx,edx
+ jne TGBScorerow
+TGBScoreorig:
+
+ jmp TGBScoreback
+TGBScorehits:
+ dd 0
+GameAssembly.dll+60CE47:
+ jmp TGBScoremem
+TGBScoreback:
+[DISABLE]
+GameAssembly.dll+60CE47:
+ db E8 44 26 00 00
+unregistersymbol(TGBScorehits)
+dealloc(TGBScoremem)
+</AssemblerScript>
+                  <CheatEntries>
+                    <CheatEntry>
+                      <ID>1813</ID>
+                      <Description>"BOT score cells cleared"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TGBScorehits</Address>
+                    </CheatEntry>
+                  </CheatEntries>
+                </CheatEntry>
+              </CheatEntries>
+            </CheatEntry>
+          </CheatEntries>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>1708</ID>
+          <Description>"Match stats and diagnostics"</Description>
+          <Options moHideChildren="1" />
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+-- Display-only toggle.
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+-- No game memory was changed.
+{$asm}
+</AssemblerScript>
+          <CheatEntries>
+            <CheatEntry>
+              <ID>1003</ID>
+              <Description>"My slot"</Description>
+              <ShowAsSigned>1</ShowAsSigned>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TGSoloData11+34</Address>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1011</ID>
+              <Description>"Title and MVP metrics"</Description>
+              <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+              <GroupHeader>1</GroupHeader>
+              <CheatEntries>
+                <CheatEntry>
+                  <ID>1012</ID>
+                  <Description>"Slayer / MVP | Total Damage"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+28</Address>
+                  <Offsets>
+                    <Offset>0</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1013</ID>
+                  <Description>"Terminator / MVP | Kill Count"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+20</Address>
+                  <Offsets>
+                    <Offset>0</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1014</ID>
+                  <Description>"Hawk Eye hits | Enemy Hit Count"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>4C</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1015</ID>
+                  <Description>"Hawk Eye shots | Shot Fired Count"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>50</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1016</ID>
+                  <Description>"Dynamo | Superweapon Charge Contributed"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>88</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1017</ID>
+                  <Description>"Handler (指揮官 / 操控者) | Cooperative actions"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>74</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1018</ID>
+                  <Description>"Runner | Travel Distance"</Description>
+                  <VariableType>Float</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>D0</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1019</ID>
+                  <Description>"Survivor / MVP | Down Count"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>60</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1020</ID>
+                  <Description>"MVP support | Support Award Count"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>78</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1021</ID>
+                  <Description>"Guardian | Revive Performed Count"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>6C</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1022</ID>
+                  <Description>"Mechanic | Generator Repair Amount"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>84</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1023</ID>
+                  <Description>"Last Stand | Time Near Critical Generator"</Description>
+                  <VariableType>Float</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>D4</Offset>
+                  </Offsets>
+                </CheatEntry>
+              </CheatEntries>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1024</ID>
+              <Description>"Kill breakdown"</Description>
+              <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+              <GroupHeader>1</GroupHeader>
+              <CheatEntries>
+                <CheatEntry>
+                  <ID>1025</ID>
+                  <Description>"Small Kill Count"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>8</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1026</ID>
+                  <Description>"Medium Kill Count"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>C</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1027</ID>
+                  <Description>"Large Kill Count"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>10</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1028</ID>
+                  <Description>"Rare Kill Count"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>14</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1029</ID>
+                  <Description>"Red Kill Count"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>18</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1030</ID>
+                  <Description>"Blue Kill Count"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>1C</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1031</ID>
+                  <Description>"Yellow Kill Count"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>20</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1032</ID>
+                  <Description>"Green Kill Count"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>24</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1033</ID>
+                  <Description>"Gold Kill Count"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>28</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1034</ID>
+                  <Description>"Boss Kill Count"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>2C</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1035</ID>
+                  <Description>"Melee Kill Count"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>30</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1036</ID>
+                  <Description>"Crossbow Kill Count"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>34</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1037</ID>
+                  <Description>"Medium Kill Count By Crossbow"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>38</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1038</ID>
+                  <Description>"Rare Kill Count By Crossbow"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>3C</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1039</ID>
+                  <Description>"Panic Button Kill Count"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>40</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1040</ID>
+                  <Description>"Extraction Payload Kill Count"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>44</Offset>
+                  </Offsets>
+                </CheatEntry>
+              </CheatEntries>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1041</ID>
+              <Description>"Damage, revives and economy"</Description>
+              <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+              <GroupHeader>1</GroupHeader>
+              <CheatEntries>
+                <CheatEntry>
+                  <ID>1042</ID>
+                  <Description>"Damage Received"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>54</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1043</ID>
+                  <Description>"Costume Break Count"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>58</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1044</ID>
+                  <Description>"Money Earned"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>5C</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1045</ID>
+                  <Description>"Revival Count"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>64</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1046</ID>
+                  <Description>"Self Revival Count"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>68</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1047</ID>
+                  <Description>"Teammate Saved Count"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>70</Offset>
+                  </Offsets>
+                </CheatEntry>
+              </CheatEntries>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1048</ID>
+              <Description>"Generators and purchases"</Description>
+              <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+              <GroupHeader>1</GroupHeader>
+              <CheatEntries>
+                <CheatEntry>
+                  <ID>1049</ID>
+                  <Description>"Generator Enhance Count"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>7C</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1050</ID>
+                  <Description>"Generator Upgrade Count"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>80</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1051</ID>
+                  <Description>"Generator Buy Count"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>8C</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1052</ID>
+                  <Description>"Generator Break Count"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>90</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1053</ID>
+                  <Description>"Total Generator Put Normal"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>94</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1054</ID>
+                  <Description>"Total Generator Put Arms"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>98</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1055</ID>
+                  <Description>"Total Rerolls"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>9C</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1056</ID>
+                  <Description>"Total Buys Equip Weapon"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>A0</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1057</ID>
+                  <Description>"Total Buys Passive Parts"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>A4</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1058</ID>
+                  <Description>"Total Buys Costume"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>A8</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1059</ID>
+                  <Description>"Buys Costume Number"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>AC</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1060</ID>
+                  <Description>"Acquired Xp Ticket S"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>B0</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1061</ID>
+                  <Description>"Acquired Xp Ticket L"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>B4</Offset>
+                  </Offsets>
+                </CheatEntry>
+              </CheatEntries>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1062</ID>
+              <Description>"Movement and crossbow"</Description>
+              <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+              <GroupHeader>1</GroupHeader>
+              <CheatEntries>
+                <CheatEntry>
+                  <ID>1063</ID>
+                  <Description>"Super Dash Count"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>B8</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1064</ID>
+                  <Description>"Current Dash Time This Day"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>BC</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1065</ID>
+                  <Description>"Max Dash Time In ADay"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>C0</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1066</ID>
+                  <Description>"Crossbow Charge Times"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>C4</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1067</ID>
+                  <Description>"Crossbow Fully Charge Times"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>C8</Offset>
+                  </Offsets>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1068</ID>
+                  <Description>"Charge Crossbow To Or Over150Percent Times"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TGSoloData11+18</Address>
+                  <Offsets>
+                    <Offset>CC</Offset>
+                  </Offsets>
+                </CheatEntry>
+              </CheatEntries>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>1409</ID>
+              <Description>"Translation log  |  All players"</Description>
+              <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+              <VariableType>Auto Assembler Script</VariableType>
+              <AssemblerScript>[ENABLE]
+assert(GameAssembly.dll+76C67B,48 8B 5C 24 38)
+alloc(TGNames,2048,GameAssembly.dll+76C67B)
+label(TGNamesData)
+label(TGNamesCopy)
+label(TGNamesDone)
+label(TGNamesNext)
+label(TGNamesLen)
+registersymbol(TGNamesData)
+TGNames:
+ mov r10,TGNamesData
+ mov eax,[r10]
+ inc eax
+ and eax,03
+ mov [r10],eax
+ shl eax,07
+ lea r10,[r10+rax+10]
+ mov r11,rbx
+ mov edx,02
+TGNamesNext:
+ xor ecx,ecx
+ test r11,r11
+ je TGNamesDone
+ mov eax,[r11+10]
+ cmp eax,1F
+ jbe TGNamesLen
+ mov eax,1F
+TGNamesLen:
+ cmp ecx,eax
+ jae TGNamesDone
+TGNamesCopy:
+ movzx r8d,word ptr [r11+rcx*2+14]
+ mov [r10+rcx*2],r8w
+ inc ecx
+ cmp ecx,eax
+ jb TGNamesCopy
+TGNamesDone:
+ mov word ptr [r10+rcx*2],00
+ add r10,40
+ mov r11,rdi
+ dec edx
+ jne TGNamesNext
+ db 48 8B 5C 24 38
+ jmp GameAssembly.dll+76C680
+align 10
+TGNamesData:
+ dd 0
+GameAssembly.dll+76C67B:
+ jmp TGNames
+[DISABLE]
+GameAssembly.dll+76C67B:
+ db 48 8B 5C 24 38
+unregistersymbol(TGNamesData)
+dealloc(TGNames)
+</AssemblerScript>
+              <CheatEntries>
+                <CheatEntry>
+                  <ID>1410</ID>
+                  <Description>"1 | Default name"</Description>
+                  <VariableType>String</VariableType>
+                  <Address>TGNamesData+10</Address>
+                  <Length>31</Length>
+                  <Unicode>1</Unicode>
+                  <ZeroTerminate>1</ZeroTerminate>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1411</ID>
+                  <Description>"1 | Localized name"</Description>
+                  <VariableType>String</VariableType>
+                  <Address>TGNamesData+50</Address>
+                  <Length>31</Length>
+                  <Unicode>1</Unicode>
+                  <ZeroTerminate>1</ZeroTerminate>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1412</ID>
+                  <Description>"2 | Default name"</Description>
+                  <VariableType>String</VariableType>
+                  <Address>TGNamesData+90</Address>
+                  <Length>31</Length>
+                  <Unicode>1</Unicode>
+                  <ZeroTerminate>1</ZeroTerminate>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1413</ID>
+                  <Description>"2 | Localized name"</Description>
+                  <VariableType>String</VariableType>
+                  <Address>TGNamesData+D0</Address>
+                  <Length>31</Length>
+                  <Unicode>1</Unicode>
+                  <ZeroTerminate>1</ZeroTerminate>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1414</ID>
+                  <Description>"3 | Default name"</Description>
+                  <VariableType>String</VariableType>
+                  <Address>TGNamesData+110</Address>
+                  <Length>31</Length>
+                  <Unicode>1</Unicode>
+                  <ZeroTerminate>1</ZeroTerminate>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1415</ID>
+                  <Description>"3 | Localized name"</Description>
+                  <VariableType>String</VariableType>
+                  <Address>TGNamesData+150</Address>
+                  <Length>31</Length>
+                  <Unicode>1</Unicode>
+                  <ZeroTerminate>1</ZeroTerminate>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1416</ID>
+                  <Description>"4 | Default name"</Description>
+                  <VariableType>String</VariableType>
+                  <Address>TGNamesData+190</Address>
+                  <Length>31</Length>
+                  <Unicode>1</Unicode>
+                  <ZeroTerminate>1</ZeroTerminate>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>1417</ID>
+                  <Description>"4 | Localized name"</Description>
+                  <VariableType>String</VariableType>
+                  <Address>TGNamesData+1D0</Address>
+                  <Length>31</Length>
+                  <Unicode>1</Unicode>
+                  <ZeroTerminate>1</ZeroTerminate>
+                </CheatEntry>
+              </CheatEntries>
+            </CheatEntry>
+          </CheatEntries>
+        </CheatEntry>
+      </CheatEntries>
+    </CheatEntry>
+    <CheatEntry>
+      <ID>0</ID>
+      <Description>"Single-player modifiers and stats"</Description>
+      <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+      <VariableType>Auto Assembler Script</VariableType>
+      <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+-- Display-only toggle.
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+-- No game memory was changed.
+{$asm}
+</AssemblerScript>
+      <CheatEntries>
+        <CheatEntry>
+          <ID>1</ID>
+          <Description>"Player God Mode"</Description>
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>define(TG_God_site,GameAssembly.dll+655440)
+
+[ENABLE]
+assert(TG_God_site,40 53 56 57 41 55)
+alloc(TG_God_mem,1024,TG_God_site)
+label(TG_God_original)
+label(TG_God_return)
+TG_God_mem:
+  cmp byte ptr [GameAssembly.dll+398F868],01
+  jne TG_God_original
+  mov rax,[GameAssembly.dll+3774178]
+  test rax,rax
+  je TG_God_original
+  mov rax,[rax+B8]
+  test rax,rax
+  je TG_God_original
+  mov rax,[rax+08]
+  test rax,rax
+  je TG_God_original
+  cmp byte ptr [rax+1CC],00
+  jne TG_God_original
+  mov rax,[GameAssembly.dll+37B5800]
+  test rax,rax
+  je TG_God_original
+  mov rax,[rax+B8]
+  test rax,rax
+  je TG_God_original
+  mov rax,[rax+08]
+  test rax,rax
+  je TG_God_original
+  cmp [rax+58],rcx
+  jne TG_God_original
+  ret
+
+TG_God_original:
+  db 40 53 56 57 41 55
+  jmp TG_God_return
+TG_God_site:
+  jmp TG_God_mem
+  nop
+TG_God_return:
+
+[DISABLE]
+TG_God_site:
+  db 40 53 56 57 41 55
+dealloc(TG_God_mem)
+</AssemblerScript>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>2</ID>
+          <Description>"Generator God Mode (normal damage)"</Description>
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>define(TG_Gen_site,GameAssembly.dll+8A2040)
+
+[ENABLE]
+assert(TG_Gen_site,48 89 5C 24 18)
+alloc(TG_Gen_mem,1024,TG_Gen_site)
+label(TG_Gen_original)
+label(TG_Gen_return)
+TG_Gen_mem:
+  cmp byte ptr [GameAssembly.dll+398F868],01
+  jne TG_Gen_original
+  mov rax,[GameAssembly.dll+3774178]
+  test rax,rax
+  je TG_Gen_original
+  mov rax,[rax+B8]
+  test rax,rax
+  je TG_Gen_original
+  mov rax,[rax+08]
+  test rax,rax
+  je TG_Gen_original
+  cmp byte ptr [rax+1CC],00
+  jne TG_Gen_original
+  ret
+
+TG_Gen_original:
+  db 48 89 5C 24 18
+  jmp TG_Gen_return
+TG_Gen_site:
+  jmp TG_Gen_mem
+TG_Gen_return:
+
+[DISABLE]
+TG_Gen_site:
+  db 48 89 5C 24 18
+dealloc(TG_Gen_mem)
+</AssemblerScript>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>121</ID>
+          <Description>"Generator God Mode (forced destruction)"</Description>
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>define(TG_ForceGen_site,GameAssembly.dll+8A1B10)
+
+[ENABLE]
+assert(TG_ForceGen_site,40 53 55 56 48 83 EC 60)
+alloc(TG_ForceGen_mem,1024,TG_ForceGen_site)
+label(TG_ForceGen_original)
+label(TG_ForceGen_return)
+
+TG_ForceGen_mem:
+  cmp byte ptr [GameAssembly.dll+398F868],01
+  jne TG_ForceGen_original
+  test rcx,rcx
+  je TG_ForceGen_original
+  mov rax,[GameAssembly.dll+3774178]
+  test rax,rax
+  je TG_ForceGen_original
+  mov rax,[rax+B8]
+  test rax,rax
+  je TG_ForceGen_original
+  mov rax,[rax+08]
+  test rax,rax
+  je TG_ForceGen_original
+  cmp byte ptr [rax+1CC],00
+  jne TG_ForceGen_original
+  mov rax,[GameAssembly.dll+37B5800]
+  test rax,rax
+  je TG_ForceGen_original
+  mov rax,[rax+B8]
+  test rax,rax
+  je TG_ForceGen_original
+  mov rax,[rax+08]
+  test rax,rax
+  je TG_ForceGen_original
+  mov rax,[rax+50]
+  test rax,rax
+  je TG_ForceGen_original
+  cmp [rcx+20],rax
+  jne TG_ForceGen_original
+  ret
+TG_ForceGen_original:
+  db 40 53 55 56 48 83 EC 60
+  jmp TG_ForceGen_return
+TG_ForceGen_site:
+  jmp TG_ForceGen_mem
+  nop
+  nop
+  nop
+TG_ForceGen_return:
+
+[DISABLE]
+TG_ForceGen_site:
+  db 40 53 55 56 48 83 EC 60
+dealloc(TG_ForceGen_mem)
+</AssemblerScript>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>3</ID>
+          <Description>"10x token gains (positive awards)"</Description>
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>define(TG_Tokens_site,GameAssembly.dll+8827E0)
+
+[ENABLE]
+assert(TG_Tokens_site,48 89 5C 24 08)
+alloc(TG_Tokens_mem,1024,TG_Tokens_site)
+label(TG_Tokens_original)
+label(TG_Tokens_return)
+TG_Tokens_mem:
+  test rcx,rcx
+  je TG_Tokens_original
+  cmp byte ptr [rcx+1CC],00
+  jne TG_Tokens_original
+  cmp edx,04
+  ja TG_Tokens_original
+  test r8d,r8d
+  jle TG_Tokens_original
+  cmp r8d,#100000
+  jg TG_Tokens_original
+  imul r8d,r8d,#10
+
+TG_Tokens_original:
+  db 48 89 5C 24 08
+  jmp TG_Tokens_return
+TG_Tokens_site:
+  jmp TG_Tokens_mem
+TG_Tokens_return:
+
+[DISABLE]
+TG_Tokens_site:
+  db 48 89 5C 24 08
+dealloc(TG_Tokens_mem)
+</AssemblerScript>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>4</ID>
+          <Description>"Player stats  |  Current run"</Description>
+          <Options moHideChildren="1" />
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+-- Display-only toggle.
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+-- No game memory was changed.
+{$asm}
+</AssemblerScript>
+          <CheatEntries>
+            <CheatEntry>
+              <ID>5</ID>
+              <Description>"Health"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>GameAssembly.dll+37B5800</Address>
+              <Offsets>
+                <Offset>68</Offset>
+                <Offset>58</Offset>
+                <Offset>8</Offset>
+                <Offset>B8</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>6</ID>
+              <Description>"Defense multiplier (lower = less damage)"</Description>
+              <VariableType>Float</VariableType>
+              <Address>GameAssembly.dll+37B5800</Address>
+              <Offsets>
+                <Offset>6C</Offset>
+                <Offset>58</Offset>
+                <Offset>8</Offset>
+                <Offset>B8</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>7</ID>
+              <Description>"Movement speed"</Description>
+              <VariableType>Float</VariableType>
+              <Address>GameAssembly.dll+37B5800</Address>
+              <Offsets>
+                <Offset>70</Offset>
+                <Offset>58</Offset>
+                <Offset>8</Offset>
+                <Offset>B8</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>8</ID>
+              <Description>"Dodge invincibility time"</Description>
+              <VariableType>Float</VariableType>
+              <Address>GameAssembly.dll+37B5800</Address>
+              <Offsets>
+                <Offset>120</Offset>
+                <Offset>58</Offset>
+                <Offset>8</Offset>
+                <Offset>B8</Offset>
+              </Offsets>
+            </CheatEntry>
+          </CheatEntries>
+        </CheatEntry>
+      </CheatEntries>
+    </CheatEntry>
+    <CheatEntry>
+      <ID>1709</ID>
+      <Description>"Saved data  |  Currencies and lifetime stats"</Description>
+      <Options moHideChildren="1" moDeactivateChildrenAsWell="1" />
+      <VariableType>Auto Assembler Script</VariableType>
+      <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+-- Display-only toggle.
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+-- No game memory was changed.
+{$asm}
+</AssemblerScript>
+      <CheatEntries>
+        <CheatEntry>
+          <ID>171</ID>
+          <Description>"Shop currencies  |  Allow a few seconds"</Description>
+          <Options moHideChildren="1" />
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+local names = {
+  [0]='TG_CommonToken', [1]='TG_Token1', [2]='TG_Token2',
+  [3]='TG_Token3', [4]='TG_Token4'
+}
+local current = {}
+local function pointer(a)
+  if not a or a==0 then return nil end
+  local ok,v=pcall(readPointer,a)
+  if ok and v and v~=0 then return v end
+end
+local function integer(a)
+  if not a or a==0 then return nil end
+  local ok,v=pcall(readInteger,a)
+  if ok then return v end
+end
+if TG_CurrencyTimer then
+  TG_CurrencyTimer.destroy()
+  TG_CurrencyTimer=nil
+end
+for _,name in pairs(names) do pcall(unregisterSymbol,name) end
+local function refresh()
+  local found={}
+  local klass=pointer(getAddressSafe('GameAssembly.dll+3774178'))
+  local stat=klass and pointer(klass+0xB8)
+  local gm=stat and pointer(stat+0x08)
+  local ok,online
+  if gm then ok,online=pcall(readBytes,gm+0x1CC,1,false) end
+  if ok and online==0 then
+    local dict=pointer(gm+0x130)
+    local entries=dict and pointer(dict+0x18)
+    local count=dict and integer(dict+0x20)
+    local capacity=entries and integer(entries+0x18)
+    if count and capacity and count&gt;=0 and count&lt;=capacity and capacity&lt;=256 then
+      -- Dictionary entries: hash, next, currency ID, amount.
+      for i=0,count-1 do
+        local entry=entries+0x20+i*0x10
+        local hash=integer(entry)
+        local key=integer(entry+8)
+        local amount=integer(entry+0xC)
+        if hash and hash&gt;=0 and key and names[key] and amount then
+          found[key]=entry+0xC
+        end
+      end
+    end
+  end
+  for id,name in pairs(names) do
+    if current[id]~=found[id] then
+      pcall(unregisterSymbol,name)
+      if found[id] then registerSymbol(name,found[id],true) end
+      current[id]=found[id]
+    end
+  end
+end
+refresh()
+TG_CurrencyTimer=createTimer(nil,false)
+TG_CurrencyTimer.Interval=500
+TG_CurrencyTimer.OnTimer=refresh
+TG_CurrencyTimer.Enabled=true
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+if TG_CurrencyTimer then
+  TG_CurrencyTimer.destroy()
+  TG_CurrencyTimer=nil
+end
+for _,name in ipairs({'TG_CommonToken','TG_Token1','TG_Token2','TG_Token3','TG_Token4'}) do
+  pcall(unregisterSymbol,name)
+end
+{$asm}
+</AssemblerScript>
+          <CheatEntries>
+            <CheatEntry>
+              <ID>172</ID>
+              <Description>"Common token"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TG_CommonToken</Address>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>173</ID>
+              <Description>"Token 1"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TG_Token1</Address>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>174</ID>
+              <Description>"Token 2"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TG_Token2</Address>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>175</ID>
+              <Description>"Token 3"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TG_Token3</Address>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>176</ID>
+              <Description>"Token 4"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>TG_Token4</Address>
+            </CheatEntry>
+          </CheatEntries>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>42</ID>
+          <Description>"Character stats  |  Allow a few seconds"</Description>
+          <Options moHideChildren="1" />
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+local names = { [1]='TG_GirlData', [2]='TG_RavenData', [3]='TG_MamiData' }
+local current = {}
+local function clearSymbols()
+  for _,name in pairs(names) do
+    pcall(unregisterSymbol,name)
+  end
+end
+if TG_CharacterStatsTimer then
+  TG_CharacterStatsTimer.destroy()
+  TG_CharacterStatsTimer=nil
+end
+clearSymbols()
+local function pointer(a)
+  if not a or a==0 then return nil end
+  local ok,v=pcall(readPointer,a)
+  if ok and v and v~=0 then return v end
+end
+local function integer(a)
+  if not a or a==0 then return nil end
+  local ok,v=pcall(readInteger,a)
+  if ok then return v end
+end
+local function refresh()
+  local found={}
+  local m=getAddressSafe('GameAssembly.dll+3774178')
+  local klass=pointer(m)
+  local stat=klass and pointer(klass+0xB8)
+  local gm=stat and pointer(stat+0x08)
+  local ok,online
+  if gm then ok,online=pcall(readBytes,gm+0x1CC,1,false) end
+  if ok and online==0 then
+    local list=pointer(stat+0x70)
+    local items=list and pointer(list+0x10)
+    local count=list and integer(list+0x18)
+    local capacity=items and integer(items+0x18)
+    if count and capacity and count&gt;=1 and count&lt;=16 and count&lt;=capacity then
+      for i=0,count-1 do
+        local obj=pointer(items+0x20+i*8)
+        local id=obj and integer(obj+0x10)
+        if id and names[id] then found[id]=obj end
+      end
+    end
+  end
+  for id,name in pairs(names) do
+    if current[id]~=found[id] then
+      pcall(unregisterSymbol,name)
+      if found[id] then registerSymbol(name,found[id],true) end
+      current[id]=found[id]
+    end
+  end
+end
+refresh()
+TG_CharacterStatsTimer=createTimer(nil,false)
+TG_CharacterStatsTimer.Interval=500
+TG_CharacterStatsTimer.OnTimer=refresh
+TG_CharacterStatsTimer.Enabled=true
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+if TG_CharacterStatsTimer then
+  TG_CharacterStatsTimer.destroy()
+  TG_CharacterStatsTimer=nil
+end
+for _,name in ipairs({'TG_GirlData','TG_RavenData','TG_MamiData'}) do
+  pcall(unregisterSymbol,name)
+end
+{$asm}
+</AssemblerScript>
+          <CheatEntries>
+            <CheatEntry>
+              <ID>43</ID>
+              <Description>"Girl"</Description>
+              <Options moHideChildren="1" />
+              <VariableType>Auto Assembler Script</VariableType>
+              <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+-- Display-only toggle.
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+-- No game memory was changed.
+{$asm}
+</AssemblerScript>
+              <CheatEntries>
+                <CheatEntry>
+                  <ID>44</ID>
+                  <Description>"Character ID (inspect only)"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_GirlData+10</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>45</ID>
+                  <Description>"Total enemy kills"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_GirlData+B8</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>46</ID>
+                  <Description>"Close-combat kills"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_GirlData+BC</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>47</ID>
+                  <Description>"Medium enemy kills"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_GirlData+C0</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>48</ID>
+                  <Description>"Rare enemy kills"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_GirlData+C4</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>49</ID>
+                  <Description>"Red enemy kills"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_GirlData+C8</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>50</ID>
+                  <Description>"Blue enemy kills"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_GirlData+CC</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>51</ID>
+                  <Description>"Yellow enemy kills"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_GirlData+D0</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>52</ID>
+                  <Description>"Deployments"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_GirlData+F0</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>53</ID>
+                  <Description>"Total survival days"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_GirlData+114</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>54</ID>
+                  <Description>"Shop rerolls"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_GirlData+120</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>55</ID>
+                  <Description>"Equipment weapons purchased"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_GirlData+124</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>56</ID>
+                  <Description>"Passive parts purchased"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_GirlData+128</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>57</ID>
+                  <Description>"Outfits purchased"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_GirlData+12C</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>58</ID>
+                  <Description>"Dodges"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_GirlData+130</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>59</ID>
+                  <Description>"Total movement distance"</Description>
+                  <VariableType>Float</VariableType>
+                  <Address>TG_GirlData+110</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>135</ID>
+                  <Description>"Generator Placements"</Description>
+                  <Options moHideChildren="1" />
+                  <VariableType>Auto Assembler Script</VariableType>
+                  <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+-- Display-only toggle.
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+-- No game memory was changed.
+{$asm}
+</AssemblerScript>
+                  <CheatEntries>
+                    <CheatEntry>
+                      <ID>136</ID>
+                      <Description>"Normal generators placed"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TG_GirlData+118</Address>
+                    </CheatEntry>
+                    <CheatEntry>
+                      <ID>137</ID>
+                      <Description>"Armed generators placed"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TG_GirlData+11C</Address>
+                    </CheatEntry>
+                  </CheatEntries>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>138</ID>
+                  <Description>"Large Enemy Kills by Stage"</Description>
+                  <Options moHideChildren="1" />
+                  <VariableType>Auto Assembler Script</VariableType>
+                  <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+-- Display-only toggle.
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+-- No game memory was changed.
+{$asm}
+</AssemblerScript>
+                  <CheatEntries>
+                    <CheatEntry>
+                      <ID>139</ID>
+                      <Description>"Stage 1 - normal"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TG_GirlData+108</Address>
+                      <Offsets>
+                        <Offset>24</Offset>
+                      </Offsets>
+                    </CheatEntry>
+                    <CheatEntry>
+                      <ID>140</ID>
+                      <Description>"Stage 1 - endless"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TG_GirlData+108</Address>
+                      <Offsets>
+                        <Offset>4C</Offset>
+                      </Offsets>
+                    </CheatEntry>
+                    <CheatEntry>
+                      <ID>141</ID>
+                      <Description>"Stage 2 - normal"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TG_GirlData+108</Address>
+                      <Offsets>
+                        <Offset>28</Offset>
+                      </Offsets>
+                    </CheatEntry>
+                    <CheatEntry>
+                      <ID>142</ID>
+                      <Description>"Stage 2 - endless"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TG_GirlData+108</Address>
+                      <Offsets>
+                        <Offset>50</Offset>
+                      </Offsets>
+                    </CheatEntry>
+                    <CheatEntry>
+                      <ID>143</ID>
+                      <Description>"Stage 3 - normal"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TG_GirlData+108</Address>
+                      <Offsets>
+                        <Offset>2C</Offset>
+                      </Offsets>
+                    </CheatEntry>
+                    <CheatEntry>
+                      <ID>144</ID>
+                      <Description>"Stage 3 - endless"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TG_GirlData+108</Address>
+                      <Offsets>
+                        <Offset>54</Offset>
+                      </Offsets>
+                    </CheatEntry>
+                    <CheatEntry>
+                      <ID>145</ID>
+                      <Description>"Stage 4 - normal"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TG_GirlData+108</Address>
+                      <Offsets>
+                        <Offset>30</Offset>
+                      </Offsets>
+                    </CheatEntry>
+                    <CheatEntry>
+                      <ID>146</ID>
+                      <Description>"Stage 4 - endless"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TG_GirlData+108</Address>
+                      <Offsets>
+                        <Offset>58</Offset>
+                      </Offsets>
+                    </CheatEntry>
+                  </CheatEntries>
+                </CheatEntry>
+              </CheatEntries>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>60</ID>
+              <Description>"Raven"</Description>
+              <Options moHideChildren="1" />
+              <VariableType>Auto Assembler Script</VariableType>
+              <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+-- Display-only toggle.
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+-- No game memory was changed.
+{$asm}
+</AssemblerScript>
+              <CheatEntries>
+                <CheatEntry>
+                  <ID>61</ID>
+                  <Description>"Character ID (inspect only)"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_RavenData+10</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>62</ID>
+                  <Description>"Crossbow medium kills"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_RavenData+D4</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>63</ID>
+                  <Description>"Crossbow rare kills"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_RavenData+D8</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>64</ID>
+                  <Description>"Crossbow total kills"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_RavenData+DC</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>65</ID>
+                  <Description>"Crossbow charges at 150% or more"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_RavenData+E0</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>66</ID>
+                  <Description>"Max dash time in a day"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_RavenData+E4</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>67</ID>
+                  <Description>"Full crossbow charges"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_RavenData+E8</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>68</ID>
+                  <Description>"Crossbow charges"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_RavenData+EC</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>69</ID>
+                  <Description>"Total enemy kills"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_RavenData+B8</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>70</ID>
+                  <Description>"Close-combat kills"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_RavenData+BC</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>71</ID>
+                  <Description>"Medium enemy kills"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_RavenData+C0</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>72</ID>
+                  <Description>"Rare enemy kills"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_RavenData+C4</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>73</ID>
+                  <Description>"Red enemy kills"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_RavenData+C8</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>74</ID>
+                  <Description>"Blue enemy kills"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_RavenData+CC</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>75</ID>
+                  <Description>"Yellow enemy kills"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_RavenData+D0</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>76</ID>
+                  <Description>"Deployments"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_RavenData+F0</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>77</ID>
+                  <Description>"Total survival days"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_RavenData+114</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>78</ID>
+                  <Description>"Shop rerolls"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_RavenData+120</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>79</ID>
+                  <Description>"Equipment weapons purchased"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_RavenData+124</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>80</ID>
+                  <Description>"Passive parts purchased"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_RavenData+128</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>81</ID>
+                  <Description>"Outfits purchased"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_RavenData+12C</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>82</ID>
+                  <Description>"Dodges"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_RavenData+130</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>83</ID>
+                  <Description>"Total movement distance"</Description>
+                  <VariableType>Float</VariableType>
+                  <Address>TG_RavenData+110</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>147</ID>
+                  <Description>"Generator Placements"</Description>
+                  <Options moHideChildren="1" />
+                  <VariableType>Auto Assembler Script</VariableType>
+                  <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+-- Display-only toggle.
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+-- No game memory was changed.
+{$asm}
+</AssemblerScript>
+                  <CheatEntries>
+                    <CheatEntry>
+                      <ID>148</ID>
+                      <Description>"Normal generators placed"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TG_RavenData+118</Address>
+                    </CheatEntry>
+                    <CheatEntry>
+                      <ID>149</ID>
+                      <Description>"Armed generators placed"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TG_RavenData+11C</Address>
+                    </CheatEntry>
+                  </CheatEntries>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>150</ID>
+                  <Description>"Large Enemy Kills by Stage"</Description>
+                  <Options moHideChildren="1" />
+                  <VariableType>Auto Assembler Script</VariableType>
+                  <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+-- Display-only toggle.
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+-- No game memory was changed.
+{$asm}
+</AssemblerScript>
+                  <CheatEntries>
+                    <CheatEntry>
+                      <ID>151</ID>
+                      <Description>"Stage 1 - normal"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TG_RavenData+108</Address>
+                      <Offsets>
+                        <Offset>24</Offset>
+                      </Offsets>
+                    </CheatEntry>
+                    <CheatEntry>
+                      <ID>152</ID>
+                      <Description>"Stage 1 - endless"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TG_RavenData+108</Address>
+                      <Offsets>
+                        <Offset>4C</Offset>
+                      </Offsets>
+                    </CheatEntry>
+                    <CheatEntry>
+                      <ID>153</ID>
+                      <Description>"Stage 2 - normal"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TG_RavenData+108</Address>
+                      <Offsets>
+                        <Offset>28</Offset>
+                      </Offsets>
+                    </CheatEntry>
+                    <CheatEntry>
+                      <ID>154</ID>
+                      <Description>"Stage 2 - endless"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TG_RavenData+108</Address>
+                      <Offsets>
+                        <Offset>50</Offset>
+                      </Offsets>
+                    </CheatEntry>
+                    <CheatEntry>
+                      <ID>155</ID>
+                      <Description>"Stage 3 - normal"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TG_RavenData+108</Address>
+                      <Offsets>
+                        <Offset>2C</Offset>
+                      </Offsets>
+                    </CheatEntry>
+                    <CheatEntry>
+                      <ID>156</ID>
+                      <Description>"Stage 3 - endless"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TG_RavenData+108</Address>
+                      <Offsets>
+                        <Offset>54</Offset>
+                      </Offsets>
+                    </CheatEntry>
+                    <CheatEntry>
+                      <ID>157</ID>
+                      <Description>"Stage 4 - normal"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TG_RavenData+108</Address>
+                      <Offsets>
+                        <Offset>30</Offset>
+                      </Offsets>
+                    </CheatEntry>
+                    <CheatEntry>
+                      <ID>158</ID>
+                      <Description>"Stage 4 - endless"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TG_RavenData+108</Address>
+                      <Offsets>
+                        <Offset>58</Offset>
+                      </Offsets>
+                    </CheatEntry>
+                  </CheatEntries>
+                </CheatEntry>
+              </CheatEntries>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>84</ID>
+              <Description>"Mami"</Description>
+              <Options moHideChildren="1" />
+              <VariableType>Auto Assembler Script</VariableType>
+              <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+-- Display-only toggle.
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+-- No game memory was changed.
+{$asm}
+</AssemblerScript>
+              <CheatEntries>
+                <CheatEntry>
+                  <ID>85</ID>
+                  <Description>"Character ID (inspect only)"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_MamiData+10</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>86</ID>
+                  <Description>"Generator upgrades by Boin55"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_MamiData+134</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>87</ID>
+                  <Description>"Normal generator level-ups"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_MamiData+138</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>88</ID>
+                  <Description>"Armed generator level-ups"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_MamiData+13C</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>89</ID>
+                  <Description>"Generators reached max level"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_MamiData+140</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>90</ID>
+                  <Description>"Generators lost"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_MamiData+144</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>91</ID>
+                  <Description>"Drones purchased"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_MamiData+148</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>92</ID>
+                  <Description>"Boin55 max-level upgrades"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_MamiData+14C</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>93</ID>
+                  <Description>"Times damage taken"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_MamiData+150</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>94</ID>
+                  <Description>"Deployment Aegis shields"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_MamiData+154</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>95</ID>
+                  <Description>"Panic Button kills"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_MamiData+158</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>96</ID>
+                  <Description>"Extraction Payload kills"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_MamiData+15C</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>97</ID>
+                  <Description>"Total enemy kills"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_MamiData+B8</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>98</ID>
+                  <Description>"Close-combat kills"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_MamiData+BC</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>99</ID>
+                  <Description>"Medium enemy kills"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_MamiData+C0</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>100</ID>
+                  <Description>"Rare enemy kills"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_MamiData+C4</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>101</ID>
+                  <Description>"Red enemy kills"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_MamiData+C8</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>102</ID>
+                  <Description>"Blue enemy kills"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_MamiData+CC</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>103</ID>
+                  <Description>"Yellow enemy kills"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_MamiData+D0</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>104</ID>
+                  <Description>"Deployments"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_MamiData+F0</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>105</ID>
+                  <Description>"Total survival days"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_MamiData+114</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>106</ID>
+                  <Description>"Shop rerolls"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_MamiData+120</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>107</ID>
+                  <Description>"Equipment weapons purchased"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_MamiData+124</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>108</ID>
+                  <Description>"Passive parts purchased"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_MamiData+128</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>109</ID>
+                  <Description>"Outfits purchased"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_MamiData+12C</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>110</ID>
+                  <Description>"Dodges"</Description>
+                  <VariableType>4 Bytes</VariableType>
+                  <Address>TG_MamiData+130</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>111</ID>
+                  <Description>"Total movement distance"</Description>
+                  <VariableType>Float</VariableType>
+                  <Address>TG_MamiData+110</Address>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>159</ID>
+                  <Description>"Generator Placements"</Description>
+                  <Options moHideChildren="1" />
+                  <VariableType>Auto Assembler Script</VariableType>
+                  <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+-- Display-only toggle.
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+-- No game memory was changed.
+{$asm}
+</AssemblerScript>
+                  <CheatEntries>
+                    <CheatEntry>
+                      <ID>160</ID>
+                      <Description>"Normal generators placed"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TG_MamiData+118</Address>
+                    </CheatEntry>
+                    <CheatEntry>
+                      <ID>161</ID>
+                      <Description>"Armed generators placed"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TG_MamiData+11C</Address>
+                    </CheatEntry>
+                  </CheatEntries>
+                </CheatEntry>
+                <CheatEntry>
+                  <ID>162</ID>
+                  <Description>"Large Enemy Kills by Stage"</Description>
+                  <Options moHideChildren="1" />
+                  <VariableType>Auto Assembler Script</VariableType>
+                  <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+-- Display-only toggle.
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+-- No game memory was changed.
+{$asm}
+</AssemblerScript>
+                  <CheatEntries>
+                    <CheatEntry>
+                      <ID>163</ID>
+                      <Description>"Stage 1 - normal"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TG_MamiData+108</Address>
+                      <Offsets>
+                        <Offset>24</Offset>
+                      </Offsets>
+                    </CheatEntry>
+                    <CheatEntry>
+                      <ID>164</ID>
+                      <Description>"Stage 1 - endless"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TG_MamiData+108</Address>
+                      <Offsets>
+                        <Offset>4C</Offset>
+                      </Offsets>
+                    </CheatEntry>
+                    <CheatEntry>
+                      <ID>165</ID>
+                      <Description>"Stage 2 - normal"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TG_MamiData+108</Address>
+                      <Offsets>
+                        <Offset>28</Offset>
+                      </Offsets>
+                    </CheatEntry>
+                    <CheatEntry>
+                      <ID>166</ID>
+                      <Description>"Stage 2 - endless"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TG_MamiData+108</Address>
+                      <Offsets>
+                        <Offset>50</Offset>
+                      </Offsets>
+                    </CheatEntry>
+                    <CheatEntry>
+                      <ID>167</ID>
+                      <Description>"Stage 3 - normal"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TG_MamiData+108</Address>
+                      <Offsets>
+                        <Offset>2C</Offset>
+                      </Offsets>
+                    </CheatEntry>
+                    <CheatEntry>
+                      <ID>168</ID>
+                      <Description>"Stage 3 - endless"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TG_MamiData+108</Address>
+                      <Offsets>
+                        <Offset>54</Offset>
+                      </Offsets>
+                    </CheatEntry>
+                    <CheatEntry>
+                      <ID>169</ID>
+                      <Description>"Stage 4 - normal"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TG_MamiData+108</Address>
+                      <Offsets>
+                        <Offset>30</Offset>
+                      </Offsets>
+                    </CheatEntry>
+                    <CheatEntry>
+                      <ID>170</ID>
+                      <Description>"Stage 4 - endless"</Description>
+                      <VariableType>4 Bytes</VariableType>
+                      <Address>TG_MamiData+108</Address>
+                      <Offsets>
+                        <Offset>58</Offset>
+                      </Offsets>
+                    </CheatEntry>
+                  </CheatEntries>
+                </CheatEntry>
+              </CheatEntries>
+            </CheatEntry>
+          </CheatEntries>
+        </CheatEntry>
+      </CheatEntries>
+    </CheatEntry>
+  </CheatEntries>
+  <UserdefinedSymbols />
+</CheatTable>
