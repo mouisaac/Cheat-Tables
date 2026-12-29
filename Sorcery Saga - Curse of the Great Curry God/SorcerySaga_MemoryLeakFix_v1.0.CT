@@ -1,0 +1,167 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CheatTable CheatEngineTableVersion="45">
+  <CheatEntries>
+    <CheatEntry>
+      <ID>0</ID>
+      <Description>"Memory Leak Fix"</Description>
+      <Options moHideChildren="1" />
+      <VariableType>Auto Assembler Script</VariableType>
+      <AssemblerScript>[ENABLE]
+// Sorcery Saga Memory Leak Fix v1.0 (tested v0.3 core).
+// Run RuntimeIsm2Update jobs synchronously instead of spawning threads.
+// Enable after a fresh launch at the main menu, with the game unfocused.
+// No executable file is changed. Close the game to remove the patch.
+assert(SorcerySaga.exe+DBAD4,6A 60 FF B7 D0 01 00 00 8D 87 D4 01 00 00)
+assert(SorcerySaga.exe+DBB20,55 8B EC 8B 4D 08 85 C9 74 05 8B 01 FF 50 24 6A 00)
+assert(SorcerySaga.exe+7A897,8B 06 85 C0 79 29)
+assert(SorcerySaga.exe+DBAED,E8 CE F4 F9 FF)
+assert(SorcerySaga.exe+DB93A,E8 51 F8 F9 FF)
+assert(SorcerySaga.exe+DB957,E8 34 F8 F9 FF)
+assert(SorcerySaga.exe+DB99A,E8 31 F7 F9 FF)
+alloc(ss3_mem,1000,SorcerySaga.exe+DBAED)
+label(ss3_dispatch)
+label(ss3_fallback)
+label(ss3_job_done)
+label(ss3_poll)
+label(ss3_orig_poll)
+label(ss3_wait)
+label(ss3_orig_wait)
+label(ss3_empty_done)
+label(ss3_empty_ret)
+label(ss3_jobs)
+label(ss3_fallbacks)
+label(ss3_polls)
+label(ss3_waits)
+registersymbol(ss3_jobs)
+registersymbol(ss3_fallbacks)
+registersymbol(ss3_polls)
+registersymbol(ss3_waits)
+
+ss3_mem:
+ss3_jobs:
+  dd 0
+ss3_fallbacks:
+  dd 0
+ss3_polls:
+  dd 0
+ss3_waits:
+  dd 0
+
+ss3_dispatch:
+  // cdecl: token*, name, worker, job*, priority
+  mov eax,[esp+04]
+  test eax,eax
+  je ss3_fallback
+  cmp dword ptr [eax],0
+  jne ss3_fallback
+  mov ecx,[esp+10]
+  test ecx,ecx
+  je ss3_job_done
+  // Same virtual method as the original worker, but never call
+  // its ExitThread path on the caller's thread.
+  mov eax,[ecx]
+  call dword ptr [eax+24]
+ss3_job_done:
+  lock inc dword ptr [ss3_jobs]
+  mov eax,1
+  ret
+ss3_fallback:
+  lock inc dword ptr [ss3_fallbacks]
+  jmp SorcerySaga.exe+7AFC0
+
+ss3_poll:
+  mov eax,[esp+04]
+  test eax,eax
+  je ss3_orig_poll
+  cmp dword ptr [eax],0
+  jne ss3_orig_poll
+  lock inc dword ptr [ss3_polls]
+  jmp ss3_empty_done
+ss3_orig_poll:
+  jmp SorcerySaga.exe+7B190
+
+ss3_wait:
+  mov eax,[esp+04]
+  test eax,eax
+  je ss3_orig_wait
+  cmp dword ptr [eax],0
+  jne ss3_orig_wait
+  lock inc dword ptr [ss3_waits]
+  jmp ss3_empty_done
+ss3_orig_wait:
+  jmp SorcerySaga.exe+7B0D0
+
+ss3_empty_done:
+  // No native job to wait on. Return completed, with exit code 0.
+  mov edx,[esp+08]
+  test edx,edx
+  je ss3_empty_ret
+  mov dword ptr [edx],0
+ss3_empty_ret:
+  mov eax,1
+  ret
+
+
+SorcerySaga.exe+DBAED:
+  call ss3_dispatch
+
+SorcerySaga.exe+DB93A:
+  call ss3_poll
+
+SorcerySaga.exe+DB957:
+  call ss3_poll
+
+SorcerySaga.exe+DB99A:
+  call ss3_wait
+
+[DISABLE]
+// Prefer closing the game rather than disabling live.
+// Keep the code allocation alive until process exit to avoid a race
+// if a callback was executing. Do not re-enable in the same process.
+SorcerySaga.exe+DBAED:
+  db E8 CE F4 F9 FF
+SorcerySaga.exe+DB93A:
+  db E8 51 F8 F9 FF
+SorcerySaga.exe+DB957:
+  db E8 34 F8 F9 FF
+SorcerySaga.exe+DB99A:
+  db E8 31 F7 F9 FF
+unregistersymbol(ss3_jobs)
+unregistersymbol(ss3_fallbacks)
+unregistersymbol(ss3_polls)
+unregistersymbol(ss3_waits)
+</AssemblerScript>
+      <CheatEntries>
+        <CheatEntry>
+          <ID>1</ID>
+          <Description>"Synchronous Jobs Completed"</Description>
+          <ShowAsSigned>0</ShowAsSigned>
+          <VariableType>4 Bytes</VariableType>
+          <Address>ss3_jobs</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>2</ID>
+          <Description>"Native Thread Fallback Requests"</Description>
+          <ShowAsSigned>0</ShowAsSigned>
+          <VariableType>4 Bytes</VariableType>
+          <Address>ss3_fallbacks</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>3</ID>
+          <Description>"Empty Poll Completions"</Description>
+          <ShowAsSigned>0</ShowAsSigned>
+          <VariableType>4 Bytes</VariableType>
+          <Address>ss3_polls</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>4</ID>
+          <Description>"Empty Wait Completions"</Description>
+          <ShowAsSigned>0</ShowAsSigned>
+          <VariableType>4 Bytes</VariableType>
+          <Address>ss3_waits</Address>
+        </CheatEntry>
+      </CheatEntries>
+    </CheatEntry>
+  </CheatEntries>
+  <UserdefinedSymbols />
+</CheatTable>

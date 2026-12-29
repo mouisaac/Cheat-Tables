@@ -34,6 +34,8 @@ Ultimately, games are meant to be enjoyed. Whether you prefer overcoming every c
 | [Moral Dilemna: The Interview](./Moral%20Dilemna%20-%20The%20Interview/) | v1.0 | 2026-12-25 |
 | [Physical Layer](./Physical%20Layer/) | v1.0 | 2026-12-25 |
 | [TurretGirls (御炮少女)](./TurretGirls/) | v1.0 | 2026-12-27 |
+| [Sorcery Saga: Curse of the Great Curry God (Memory Leak Fix)](./Sorcery%20Saga%20-%20Curse%20of%20the%20Great%20Curry%20God/#memory-leak-fix) | v1.0 | 2026-12-29 |
+| [Sorcery Saga: Curse of the Great Curry God](./Sorcery%20Saga%20-%20Curse%20of%20the%20Great%20Curry%20God/#full-cheat-table) | v1.0 | 2026-12-29 |
 
 More tables and tools may be added whenever I come across a game that interests me enough to create one.
 
